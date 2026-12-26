@@ -1,0 +1,95 @@
+<ion-header [translucent]="true">
+  <ion-toolbar>
+    <ion-title>More</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true" class="ion-padding">
+  <div class="page-wrap">
+    <section class="panel">
+      <div class="panel-heading">
+        <p class="eyebrow">Local storage</p>
+        <h2>IndexedDB</h2>
+        <p class="muted">
+          Data is stored on this device in IndexedDB. Export a CSV backup regularly to keep a safe copy.
+        </p>
+      </div>
+      <div class="stat-row">
+        <span>Monthly minimum</span>
+        <strong>{{ formatKes(minimumMinor) }}</strong>
+      </div>
+      <div class="stat-row">
+        <span>Kitty balance</span>
+        <strong>{{ formatKes(store.balanceMinor()) }}</strong>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-heading">
+        <p class="eyebrow">Contribution calendar</p>
+        <h2>Start month</h2>
+        <p class="muted">The oldest unpaid month is calculated starting from this month.</p>
+      </div>
+      <form class="inline-form" (ngSubmit)="saveStartMonth()">
+        <input
+          type="month"
+          name="startMonth"
+          [ngModel]="startMonthInput()"
+          (ngModelChange)="startMonthInput.set($event)"
+        />
+        <button class="btn btn-primary" type="submit" [disabled]="busy()">Save</button>
+      </form>
+    </section>
+
+    <section class="panel">
+      <div class="panel-heading">
+        <p class="eyebrow">Backups</p>
+        <h2>Export data</h2>
+        <p class="muted">
+          Downloads one CSV file containing members, contributions, allocations, debts, payments, and credits.
+        </p>
+      </div>
+      <button class="btn btn-primary full-width" type="button" [disabled]="busy()" (click)="exportBackup()">
+        Export CSV backup
+      </button>
+    </section>
+
+    <section class="panel">
+      <div class="panel-heading">
+        <p class="eyebrow">Restore</p>
+        <h2>Import backup</h2>
+        <p class="muted">
+          The file is validated first. Importing replaces all current local data only after you confirm.
+        </p>
+      </div>
+      <label class="file-button">
+        <span>{{ busy() ? 'Working…' : 'Choose backup CSV' }}</span>
+        <input type="file" accept=".csv,text/csv" (change)="onFileSelected($event)" />
+      </label>
+
+      @if (preview(); as previewData) {
+      <div class="preview-panel" aria-live="polite">
+        <p class="eyebrow">Backup summary</p>
+        <div class="count-grid">
+          <span>Members <strong>{{ previewData.counts.members }}</strong></span>
+          <span>Contributions <strong>{{ previewData.counts.contributions }}</strong></span>
+          <span>Allocations <strong>{{ previewData.counts.allocations }}</strong></span>
+          <span>Debts <strong>{{ previewData.counts.debts }}</strong></span>
+          <span>Payments <strong>{{ previewData.counts.payments }}</strong></span>
+          <span>Credits <strong>{{ previewData.counts.credits }}</strong></span>
+        </div>
+        <div class="confirm-actions">
+          <button class="btn btn-primary" type="button" [disabled]="busy()" (click)="confirmImport()">
+            Replace local data
+          </button>
+          <button class="btn btn-secondary" type="button" [disabled]="busy()" (click)="cancelImport()">Cancel</button>
+        </div>
+      </div>
+      } @if (error()) {
+      <p class="form-error" role="alert">{{ error() }}</p>
+      } @if (status()) {
+      <p class="form-success" role="status">{{ status() }}</p>
+      }
+    </section>
+  </div>
+</ion-content>

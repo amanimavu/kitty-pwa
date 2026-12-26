@@ -1,0 +1,84 @@
+<ion-header [translucent]="true">
+  <ion-toolbar>
+    <ion-title>Members</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true" class="ion-padding">
+  <div class="page-wrap">
+    <section class="panel">
+      <div class="panel-heading">
+        <p class="eyebrow">Family members</p>
+        <h2>Add a member</h2>
+      </div>
+      <form class="inline-form" (ngSubmit)="addMember()">
+        <input
+          type="text"
+          name="memberName"
+          placeholder="Member name"
+          [ngModel]="newName()"
+          (ngModelChange)="newName.set($event)"
+          autocomplete="off"
+        />
+        <button class="btn btn-primary" type="submit">Add</button>
+      </form>
+      @if (error()) {
+      <p class="form-error" role="alert">{{ error() }}</p>
+      } @if (success()) {
+      <p class="form-success" role="status">{{ success() }}</p>
+      }
+    </section>
+
+    <section class="panel">
+      <div class="panel-heading row-heading">
+        <div>
+          <p class="eyebrow">Directory</p>
+          <h2>{{ store.sortedMembers().length }} member(s)</h2>
+        </div>
+      </div>
+
+      @if (store.sortedMembers().length === 0) {
+      <p class="empty-state">Add the first family member above.</p>
+      } @else {
+      <div class="list-stack">
+        @for (member of store.sortedMembers(); track member.id) {
+        <article class="list-row member-card" [class.inactive]="!member.active">
+          @if (editingId() === member.id) {
+          <div class="edit-row">
+            <input
+              type="text"
+              [name]="'edit_' + member.id"
+              [ngModel]="editName()"
+              (ngModelChange)="editName.set($event)"
+            />
+            <button class="btn btn-small btn-primary" type="button" (click)="saveEdit(member.id)">Save</button>
+            <button class="btn btn-small btn-secondary" type="button" (click)="cancelEdit()">Cancel</button>
+          </div>
+          } @else {
+          <div class="row-main">
+            <div>
+              <span class="member-name">{{ member.name }}</span>
+              <span class="subline">
+                {{ member.active ? 'Active' : 'Inactive' }} · Added {{ formatDateTime(member.createdAt) }}
+              </span>
+            </div>
+            <div class="row-side">
+              <span class="credit-chip" [class.has-credit]="creditFor(member.id) > 0">
+                Credit {{ formatKes(creditFor(member.id)) }}
+              </span>
+            </div>
+          </div>
+          <div class="row-actions">
+            <button class="btn btn-small btn-secondary" type="button" (click)="startEdit(member)">Edit</button>
+            <button class="btn btn-small btn-secondary" type="button" (click)="toggleActive(member)">
+              {{ member.active ? 'Deactivate' : 'Reactivate' }}
+            </button>
+          </div>
+          }
+        </article>
+        }
+      </div>
+      }
+    </section>
+  </div>
+</ion-content>

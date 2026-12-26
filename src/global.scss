@@ -1,0 +1,210 @@
+/*
+ * App Global CSS
+ * ----------------------------------------------------------------------------
+ * Put style rules here that you want to apply globally. These styles are for
+ * the entire app and not just one component. Additionally, this file can be
+ * used as an entry point to import other CSS/Sass files to be included in the
+ * output CSS.
+ * For more information on global stylesheets, visit the documentation:
+ * https://ionicframework.com/docs/layout/global-stylesheets
+ */
+
+/* Core CSS required for Ionic components to work properly */
+@import "@ionic/angular/css/core.css";
+
+/* Basic CSS for apps built with Ionic */
+@import "@ionic/angular/css/normalize.css";
+@import "@ionic/angular/css/structure.css";
+@import "@ionic/angular/css/typography.css";
+@import "@ionic/angular/css/display.css";
+
+/* Optional CSS utils that can be commented out */
+@import "@ionic/angular/css/padding.css";
+@import "@ionic/angular/css/float-elements.css";
+@import "@ionic/angular/css/text-alignment.css";
+@import "@ionic/angular/css/text-transformation.css";
+@import "@ionic/angular/css/flex-utils.css";
+
+/**
+ * Ionic Dark Mode
+ * -----------------------------------------------------
+ * For more info, please see:
+ * https://ionicframework.com/docs/theming/dark-mode
+ */
+
+/* @import "@ionic/angular/css/palettes/dark.always.css"; */
+/* @import "@ionic/angular/css/palettes/dark.class.css"; */
+@import '@ionic/angular/css/palettes/dark.system.css';
+
+:root {
+  --kitty-bg: #0f1114;
+  --kitty-panel: #17191d;
+  --kitty-border: rgba(255, 255, 255, 0.09);
+  --kitty-text: #f4f5f7;
+  --kitty-muted: #9a9faa;
+  --kitty-accent: #f0b35a;
+  --kitty-blue: #7d9ce8;
+}
+
+body {
+  background: var(--kitty-bg);
+  color: var(--kitty-text);
+}
+
+ion-content {
+  --background: var(--kitty-bg);
+  --color: var(--kitty-text);
+}
+
+ion-header ion-toolbar {
+  --background: #121418;
+  --color: var(--kitty-text);
+  --border-color: rgba(255, 255, 255, 0.06);
+}
+
+.page-wrap {
+  width: 100%;
+  max-width: 760px;
+  margin: 0 auto;
+  padding-bottom: 28px;
+  display: grid;
+  gap: 16px;
+}
+
+.panel {
+  background: var(--kitty-panel);
+  border: 1px solid var(--kitty-border);
+  border-radius: 18px;
+  padding: 16px;
+}
+
+.eyebrow {
+  margin: 0;
+  color: var(--kitty-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+h2 {
+  margin: 4px 0 0;
+  font-size: 20px;
+  letter-spacing: -0.01em;
+}
+
+.empty-state {
+  margin: 4px 0 0;
+  color: var(--kitty-muted);
+  font-size: 14px;
+}
+
+.form-grid {
+  display: grid;
+  gap: 12px;
+}
+
+.field {
+  display: grid;
+  gap: 5px;
+  font-size: 12px;
+  color: #b6bbc5;
+}
+
+.field input,
+.field select,
+.inline-form input,
+.edit-row input {
+  width: 100%;
+  box-sizing: border-box;
+  background: #101216;
+  border: 1px solid rgba(255, 255, 255, 0.11);
+  color: var(--kitty-text);
+  border-radius: 10px;
+  padding: 10px 11px;
+  font-size: 15px;
+  min-height: 42px;
+}
+
+.field input:focus,
+.field select:focus,
+.inline-form input:focus,
+.edit-row input:focus {
+  outline: 2px solid rgba(240, 179, 90, 0.4);
+  outline-offset: 1px;
+}
+
+.btn {
+  border: 1px solid transparent;
+  border-radius: 10px;
+  padding: 11px 14px;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  text-align: center;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 42px;
+  box-sizing: border-box;
+}
+
+.btn:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.btn-primary {
+  background: var(--kitty-accent);
+  color: #20160a;
+}
+
+.btn-secondary {
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--kitty-text);
+  border-color: rgba(255, 255, 255, 0.1);
+}
+
+.btn-small {
+  padding: 7px 10px;
+  min-height: 34px;
+  font-size: 12px;
+}
+
+.list-stack {
+  display: grid;
+  gap: 10px;
+}
+
+.list-row {
+  background: rgba(255, 255, 255, 0.025);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  border-radius: 12px;
+  padding: 12px;
+}
+
+.member-name {
+  font-weight: 600;
+  font-size: 15px;
+}
+
+.form-error,
+.form-success {
+  margin: 10px 0 0;
+  font-size: 13px;
+  border-radius: 9px;
+  padding: 9px 10px;
+}
+
+.form-error {
+  color: #ffb1b1;
+  background: rgba(255, 107, 107, 0.12);
+  border: 1px solid rgba(255, 107, 107, 0.25);
+}
+
+.form-success {
+  color: #a7e8c0;
+  background: rgba(80, 200, 120, 0.12);
+  border: 1px solid rgba(80, 200, 120, 0.25);
+}

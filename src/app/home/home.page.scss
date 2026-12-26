@@ -1,0 +1,161 @@
+.home-wrap {
+  display: grid;
+  gap: 16px;
+}
+
+.balance-panel {
+  min-height: 150px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.balance-value {
+  margin: 4px 0 18px;
+  font-size: 30px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.metric-dots {
+  display: flex;
+  justify-content: center;
+  gap: 9px;
+}
+
+.metric-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  border: 1px solid #8f949e;
+  background: transparent;
+  padding: 0;
+}
+
+.metric-dot.active {
+  background: #f0b35a;
+  border-color: #f0b35a;
+}
+
+.month-panel {
+  display: grid;
+  gap: 12px;
+}
+
+.panel-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.month-nav {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.month-nav button {
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.04);
+  color: #f4f5f7;
+  min-width: 34px;
+  height: 32px;
+  border-radius: 8px;
+  font-size: 18px;
+}
+
+.month-nav .today-btn {
+  font-size: 12px;
+  padding: 0 10px;
+}
+
+.member-checklist,
+.debt-list {
+  display: grid;
+  gap: 10px;
+}
+
+.member-row,
+.debt-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  justify-content: space-between;
+}
+
+.status-check {
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
+  border: 2px solid #7f858f;
+  display: grid;
+  place-items: center;
+  font-weight: 700;
+  color: transparent;
+  flex: 0 0 auto;
+}
+
+.status-check.paid {
+  background: rgba(240, 179, 90, 0.16);
+  border-color: #f0b35a;
+  color: #f0b35a;
+}
+
+.status-check.partial {
+  border-color: #7d9ce8;
+  color: #7d9ce8;
+}
+
+.member-meta,
+.debt-row > div:first-child {
+  display: grid;
+  gap: 2px;
+  flex: 1;
+}
+
+.member-name {
+  font-weight: 600;
+  font-size: 16px;
+}
+
+.member-hint {
+  color: #9a9faa;
+  font-size: 12px;
+}
+
+.member-amount {
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.debt-amount {
+  display: grid;
+  justify-items: end;
+  gap: 2px;
+}
+
+.overdue-tag {
+  font-size: 11px;
+  color: #ff9d9d;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.count-pill {
+  background: rgba(255, 107, 107, 0.14);
+  color: #ff9d9d;
+  border-radius: 999px;
+  min-width: 28px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.quick-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}

@@ -1,0 +1,78 @@
+.panel-heading {
+  margin-bottom: 14px;
+}
+
+.muted {
+  color: #9a9faa;
+  font-size: 13px;
+  margin: 6px 0 0;
+}
+
+.muted.small {
+  font-size: 12px;
+}
+
+.field-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.preview-box {
+  display: grid;
+  gap: 8px;
+  border: 1px solid rgba(240, 179, 90, 0.35);
+  background: rgba(240, 179, 90, 0.07);
+  border-radius: 12px;
+  padding: 12px;
+}
+
+.preview-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 14px;
+}
+
+.history-card {
+  display: grid;
+  gap: 8px;
+}
+
+.row-main {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.row-main > div {
+  display: grid;
+  gap: 2px;
+}
+
+.subline {
+  color: #9a9faa;
+  font-size: 12px;
+  margin: 0;
+}
+
+.allocation-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.tag {
+  font-size: 12px;
+  border-radius: 999px;
+  padding: 4px 8px;
+  background: rgba(255, 255, 255, 0.06);
+  color: #d5d8de;
+}
+
+@media (max-width: 420px) {
+  .field-row {
+    grid-template-columns: 1fr;
+  }
+}

@@ -1,0 +1,133 @@
+<ion-header [translucent]="true">
+  <ion-toolbar>
+    <ion-title>Contributions</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true" class="ion-padding">
+  <div class="page-wrap">
+    <section class="panel">
+      <div class="panel-heading">
+        <p class="eyebrow">Record payment</p>
+        <h2>New contribution</h2>
+        <p class="muted">
+          Any amount is accepted. A month is acknowledged only once it reaches {{ formatKes(minimumMinor) }}.
+        </p>
+      </div>
+
+      <form class="form-grid" (ngSubmit)="recordContribution()">
+        <label class="field">
+          <span>Member</span>
+          <select name="memberId" [ngModel]="memberId()" (ngModelChange)="memberId.set($event)">
+            <option value="">Select member</option>
+            @for (member of store.activeMembers(); track member.id) {
+            <option [value]="member.id">{{ member.name }}</option>
+            }
+          </select>
+        </label>
+
+        <label class="field">
+          <span>Amount (KES)</span>
+          <input
+            type="number"
+            name="amount"
+            min="0.01"
+            step="0.01"
+            inputmode="decimal"
+            placeholder="e.g. 150 or 750"
+            [ngModel]="amountInput()"
+            (ngModelChange)="amountInput.set($event)"
+          />
+        </label>
+
+        <div class="field-row">
+          <label class="field">
+            <span>Date &amp; time</span>
+            <input
+              type="datetime-local"
+              name="receivedAt"
+              [ngModel]="receivedAtInput()"
+              (ngModelChange)="receivedAtInput.set($event)"
+            />
+          </label>
+          <label class="field">
+            <span>Target month (optional)</span>
+            <input
+              type="month"
+              name="targetMonth"
+              [ngModel]="targetMonth()"
+              (ngModelChange)="targetMonth.set($event)"
+            />
+          </label>
+        </div>
+
+        <label class="field">
+          <span>Note (optional)</span>
+          <input
+            type="text"
+            name="note"
+            placeholder="e.g. M-Pesa"
+            [ngModel]="note()"
+            (ngModelChange)="note.set($event)"
+          />
+        </label>
+
+        @if (preview().length > 0) {
+        <div class="preview-box" aria-live="polite">
+          <p class="eyebrow">Allocation preview</p>
+          @for (line of preview(); track line.month) {
+          <div class="preview-row">
+            <span>{{ formatMonthShort(line.month) }}</span>
+            <strong>{{ formatKes(line.amountMinor) }}</strong>
+          </div>
+          }
+          <p class="muted small">Oldest partial month is completed first. Surplus rolls into following months.</p>
+        </div>
+        }
+
+        <button class="btn btn-primary" type="submit">Record contribution</button>
+      </form>
+
+      @if (error()) {
+      <p class="form-error" role="alert">{{ error() }}</p>
+      } @if (success()) {
+      <p class="form-success" role="status">{{ success() }}</p>
+      }
+    </section>
+
+    <section class="panel">
+      <div class="panel-heading">
+        <p class="eyebrow">History</p>
+        <h2>Recent contributions</h2>
+      </div>
+
+      @if (store.contributionRows().length === 0) {
+      <p class="empty-state">No contributions recorded yet.</p>
+      } @else {
+      <div class="list-stack">
+        @for (row of store.contributionRows(); track row.contribution.id) {
+        <article class="list-row history-card">
+          <div class="row-main">
+            <div>
+              <span class="member-name">{{ row.memberName }}</span>
+              <span class="subline">{{ formatDateTime(row.contribution.receivedAt) }}</span>
+            </div>
+            <strong>{{ formatKes(row.contribution.amountMinor) }}</strong>
+          </div>
+          <div class="allocation-tags">
+            @for (allocation of row.allocations; track allocation.id) {
+            <span class="tag">
+              {{ formatMonthShort(allocation.month) }} · {{ formatKes(allocation.amountMinor) }}
+            </span>
+            }
+          </div>
+          @if (row.contribution.note) {
+          <p class="subline">{{ row.contribution.note }}</p>
+          }
+        </article>
+        }
+      </div>
+      }
+    </section>
+  </div>
+</ion-content>

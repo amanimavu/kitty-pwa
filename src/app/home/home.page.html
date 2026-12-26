@@ -1,0 +1,92 @@
+<ion-header [translucent]="true">
+  <ion-toolbar>
+    <ion-title>Kitty PWA</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true" class="ion-padding">
+  <div class="page-wrap home-wrap">
+    <section class="panel balance-panel" aria-label="Key metrics">
+      <p class="eyebrow">{{ activeMetric().label }}</p>
+      <p class="balance-value">{{ activeMetric().value }}</p>
+      <div class="metric-dots">
+        @for (metric of metrics(); track metric.label; let i = $index) {
+        <button
+          type="button"
+          class="metric-dot"
+          [class.active]="i === metricIndex()"
+          [attr.aria-label]="'Show ' + metric.label"
+          (click)="metricIndex.set(i)"
+        ></button>
+        }
+      </div>
+    </section>
+
+    <section class="panel month-panel" aria-label="Monthly contributions">
+      <div class="panel-head">
+        <div>
+          <p class="eyebrow">Monthly contributions</p>
+          <h2>{{ monthLabel() }}</h2>
+        </div>
+        <div class="month-nav">
+          <button type="button" aria-label="Previous month" (click)="shiftMonth(-1)">‹</button>
+          <button type="button" class="today-btn" (click)="goToCurrentMonth()">Today</button>
+          <button type="button" aria-label="Next month" (click)="shiftMonth(1)">›</button>
+        </div>
+      </div>
+
+      @if (statuses().length === 0) {
+      <p class="empty-state">No active members yet. Add members from the Members tab.</p>
+      } @else {
+      <div class="member-checklist">
+        @for (item of statuses(); track item.member.id) {
+        <div class="member-row">
+          <span class="status-check" [class.paid]="item.status === 'paid'" [class.partial]="item.status === 'partial'">
+            {{ item.status === 'paid' ? '✓' : item.status === 'partial' ? '•' : '' }}
+          </span>
+          <div class="member-meta">
+            <span class="member-name">{{ item.member.name }}</span>
+            <span class="member-hint"> {{ statusHint(item.status, item.creditedMinor, item.minimumMinor) }} </span>
+          </div>
+          <span class="member-amount">{{ formatKes(item.creditedMinor) }}</span>
+        </div>
+        }
+      </div>
+      }
+    </section>
+
+    <section class="panel overdue-panel" aria-label="Overdue debts">
+      <div class="panel-head">
+        <div>
+          <p class="eyebrow">Debts</p>
+          <h2>Overdue</h2>
+        </div>
+        <span class="count-pill">{{ overdue().length }}</span>
+      </div>
+
+      @if (overdue().length === 0) {
+      <p class="empty-state">No overdue debts. Everything is on track.</p>
+      } @else {
+      <div class="debt-list">
+        @for (item of overdue(); track item.debt.id) {
+        <div class="debt-row">
+          <div>
+            <span class="member-name">{{ item.ownerName }}</span>
+            <span class="member-hint">Due {{ item.debt.dueDate ? formatDateOnly(item.debt.dueDate) : '—' }}</span>
+          </div>
+          <div class="debt-amount">
+            <span class="member-amount">{{ formatKes(item.outstandingMinor) }}</span>
+            <span class="overdue-tag">Overdue</span>
+          </div>
+        </div>
+        }
+      </div>
+      }
+    </section>
+
+    <div class="quick-actions">
+      <a class="btn btn-primary" routerLink="/tabs/contributions">Record contribution</a>
+      <a class="btn btn-secondary" routerLink="/tabs/debts">Debts &amp; payments</a>
+    </div>
+  </div>
+</ion-content>
