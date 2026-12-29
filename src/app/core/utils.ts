@@ -107,6 +107,12 @@ export function formatDateOnly(dateKey: string): string {
   return date.toLocaleDateString('en-KE', { dateStyle: 'medium' });
 }
 
+export function formatShortDate(iso: string): string {
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return iso;
+  return date.toLocaleDateString('en-KE', { day: 'numeric', month: 'short', year: 'numeric' });
+}
+
 export function errorMessage(error: unknown, fallback = 'Something went wrong.'): string {
   return error instanceof Error && error.message ? error.message : fallback;
 }

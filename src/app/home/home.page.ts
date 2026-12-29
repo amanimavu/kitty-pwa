@@ -29,10 +29,24 @@ export class HomePage {
     },
   ]);
 
-  readonly activeMetric = computed(() => this.metrics()[this.metricIndex()] ?? this.metrics()[0]);
-
   readonly formatKes = formatKes;
   readonly formatDateOnly = formatDateOnly;
+
+  selectMetric(index: number, carousel: HTMLElement): void {
+    const bounded = Math.max(0, Math.min(this.metrics().length - 1, index));
+    this.metricIndex.set(bounded);
+    carousel.scrollTo({ left: carousel.clientWidth * bounded, behavior: 'smooth' });
+  }
+
+  onMetricScroll(event: Event): void {
+    const carousel = event.target as HTMLElement;
+    if (carousel.clientWidth === 0) return;
+    const index = Math.round(carousel.scrollLeft / carousel.clientWidth);
+    const bounded = Math.max(0, Math.min(this.metrics().length - 1, index));
+    if (bounded !== this.metricIndex()) {
+      this.metricIndex.set(bounded);
+    }
+  }
 
   shiftMonth(delta: number): void {
     this.selectedMonth.update((month) => addMonths(month, delta));

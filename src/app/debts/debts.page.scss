@@ -1,32 +1,120 @@
-.panel-heading {
-  margin-bottom: 14px;
+.debts-wrap {
+  gap: 20px;
 }
 
-.muted {
-  color: #9a9faa;
-  font-size: 13px;
-  margin: 6px 0 0;
+.debt-notice {
+  margin: 0;
 }
 
-.field-row {
+.debt-list {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 10px;
+  gap: 16px;
 }
 
-.amount-with-action {
+.debt-card {
+  position: relative;
+  background: var(--kitty-panel);
+  border: 1px solid rgba(244, 245, 247, 0.42);
+  border-radius: 20px;
+  transition:
+    border-color 0.15s ease,
+    background-color 0.15s ease;
+}
+
+.debt-card:focus-within {
+  border-color: var(--kitty-accent);
+}
+
+.debt-card.is-paid {
+  opacity: 0.78;
+}
+
+.debt-card-main {
+  display: grid;
+  gap: 14px;
+  padding: 16px;
+  cursor: pointer;
+  border-radius: 20px;
+  outline: none;
+}
+
+.debt-card-main:focus-visible {
+  outline: 2px solid rgba(240, 179, 90, 0.55);
+  outline-offset: 2px;
+}
+
+.debt-card-top {
   display: flex;
-  align-items: flex-end;
-  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
 }
 
-.amount-with-action .field {
-  flex: 1;
+.debt-owner {
+  font-size: 16px;
+  font-weight: 600;
 }
 
-.full-btn {
-  margin-bottom: 2px;
+.debt-remaining {
+  font-size: 16px;
+  font-weight: 700;
   white-space: nowrap;
+}
+
+.debt-date {
+  color: #c7cbd3;
+  font-size: 14px;
+  padding-right: 82px;
+  line-height: 44px;
+}
+
+.debt-pay-btn {
+  position: absolute;
+  right: 14px;
+  bottom: 10px;
+  min-width: 74px;
+  min-height: 40px;
+  padding: 8px 14px;
+  border-radius: 10px;
+  border: 1px solid rgba(244, 245, 247, 0.55);
+  background: transparent;
+  color: var(--kitty-text);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.debt-pay-btn:hover,
+.debt-pay-btn:focus-visible {
+  border-color: var(--kitty-accent);
+  color: var(--kitty-accent);
+  outline: none;
+}
+
+.paid-badge {
+  position: absolute;
+  right: 16px;
+  bottom: 22px;
+  color: #7fd1a2;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.credits-panel {
+  display: grid;
+  gap: 12px;
+}
+
+.simple-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
 }
 
 .checkbox-row {
@@ -43,100 +131,12 @@
   accent-color: #f0b35a;
 }
 
-.owner-banner {
-  display: flex;
-  justify-content: space-between;
-  gap: 10px;
-  flex-wrap: wrap;
-  font-size: 13px;
-  padding: 10px 12px;
-  border-radius: 10px;
-  background: rgba(125, 156, 232, 0.1);
-  border: 1px solid rgba(125, 156, 232, 0.25);
-  color: #cbd8fb;
-}
-
-.debt-card,
-.payment-card {
-  display: grid;
-  gap: 8px;
-}
-
-.row-main {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  gap: 12px;
-}
-
-.row-main > div:first-child {
-  display: grid;
-  gap: 2px;
-}
-
-.subline {
-  color: #9a9faa;
-  font-size: 12px;
-  margin: 0;
-}
-
-.debt-side {
-  display: grid;
-  justify-items: end;
-  gap: 3px;
-}
-
-.outstanding {
-  font-size: 17px;
+.toolbar-action {
+  --color: var(--kitty-accent);
   font-weight: 700;
 }
 
-.debt-meta {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px 12px;
-  color: #9a9faa;
-  font-size: 12px;
-}
-
-.paid-tag,
-.overdue-tag {
-  font-size: 11px;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-}
-
-.paid-tag {
-  color: #7fd1a2;
-}
-
-.overdue-tag {
-  color: #ff9d9d;
-}
-
-.row-actions {
-  display: flex;
-  gap: 8px;
-}
-
-.simple-row {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 12px;
-}
-
-@media (max-width: 420px) {
-  .field-row {
-    grid-template-columns: 1fr;
-  }
-
-  .amount-with-action {
-    align-items: stretch;
-    flex-direction: column;
-  }
-
-  .full-btn {
-    align-self: flex-start;
-  }
+.modal-wrap {
+  max-width: 620px;
+  margin: 0 auto;
 }

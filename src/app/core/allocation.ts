@@ -16,12 +16,14 @@ export interface AllocationLine {
 /**
  * Allocate a contribution across monthly obligations.
  *
- * Priority:
- * 1. Oldest month with a partial balance (0 < credited < minimum).
- * 2. Explicit target month, when provided.
- * 3. Oldest month from the configured start month with credited < minimum.
+ * When an explicit target month is provided, the entire contribution is
+ * credited to that month, even if it exceeds the monthly minimum.
  *
- * Each month is capped at the minimum; surplus rolls chronologically forward.
+ * Otherwise:
+ * 1. Oldest month with a partial balance (0 < credited < minimum).
+ * 2. Oldest month from the configured start month with credited < minimum.
+ *
+ * Each untargeted month is capped at the minimum; surplus rolls chronologically forward.
  */
 export function allocateContribution(input: AllocationInput): AllocationLine[] {
   const { amountMinor, minimumMinor, startMonth, existingByMonth } = input;
@@ -39,6 +41,10 @@ export function allocateContribution(input: AllocationInput): AllocationLine[] {
     throw new Error(`Invalid target month: ${input.targetMonth}`);
   }
 
+  if (input.targetMonth) {
+    return [{ month: input.targetMonth, amountMinor }];
+  }
+
   const partialMonths = Object.keys(existingByMonth)
     .filter((month) => {
       const credited = existingByMonth[month] ?? 0;
@@ -49,8 +55,6 @@ export function allocateContribution(input: AllocationInput): AllocationLine[] {
   let currentMonth: string;
   if (partialMonths.length > 0) {
     currentMonth = partialMonths[0];
-  } else if (input.targetMonth) {
-    currentMonth = input.targetMonth;
   } else {
     currentMonth = startMonth;
     let guard = 0;

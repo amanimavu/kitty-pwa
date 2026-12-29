@@ -1,0 +1,118 @@
+<ion-header [translucent]="true">
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-button class="back-button" (click)="goBack()">Back</ion-button>
+    </ion-buttons>
+    <ion-title>Debt details</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true" class="ion-padding">
+  <div class="page-wrap detail-wrap">
+    @if (!store.loaded()) {
+    <p class="empty-state">Loading…</p>
+    } @else if (selectedDebt(); as item) { @if (notice()) {
+    <p class="form-success detail-notice" role="status">{{ notice() }}</p>
+    }
+
+    <section class="panel detail-hero">
+      <div class="hero-top">
+        <div>
+          <p class="eyebrow">Amount pending</p>
+          <strong class="hero-amount">{{ formatKes(item.outstandingMinor) }}</strong>
+        </div>
+        @if (item.outstandingMinor === 0) {
+        <span class="status-pill paid">Paid</span>
+        } @else if (item.overdue) {
+        <span class="status-pill overdue">Overdue</span>
+        }
+      </div>
+      <p class="owner-name">{{ item.ownerName }}</p>
+    </section>
+
+    <section class="panel">
+      <div class="panel-heading">
+        <p class="eyebrow">Disbursement</p>
+      </div>
+      <div class="detail-list">
+        <div class="detail-row">
+          <span>Date &amp; time</span>
+          <strong>{{ formatDateTime(item.debt.disbursedAt) }}</strong>
+        </div>
+        <div class="detail-row">
+          <span>Principal</span>
+          <strong>{{ formatKes(item.debt.principalMinor) }}</strong>
+        </div>
+        <div class="detail-row">
+          <span>Fixed interest</span>
+          <strong>{{ formatKes(item.fixedInterestMinor) }}</strong>
+        </div>
+        <div class="detail-row total-row">
+          <span>Total</span>
+          <strong>{{ formatKes(item.totalOwedMinor) }}</strong>
+        </div>
+        @if (item.appliedCreditMinor > 0) {
+        <div class="detail-row">
+          <span>Credit applied</span>
+          <strong>{{ formatKes(item.appliedCreditMinor) }}</strong>
+        </div>
+        } @if (item.debt.dueDate) {
+        <div class="detail-row">
+          <span>Due date</span>
+          <strong>{{ formatDateOnly(item.debt.dueDate) }}</strong>
+        </div>
+        } @if (item.debt.note) {
+        <div class="detail-row">
+          <span>Note</span>
+          <strong>{{ item.debt.note }}</strong>
+        </div>
+        }
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-heading">
+        <p class="eyebrow">Payment history</p>
+        <h2>Payments</h2>
+      </div>
+
+      @if (payments().length === 0) {
+      <p class="empty-state">No payments yet.</p>
+      } @else {
+      <div class="list-stack">
+        @for (payment of payments(); track payment.id) {
+        <article class="list-row payment-row">
+          <div class="payment-top">
+            <span class="member-name">{{ payment.payerName }}</span>
+            <strong>{{ formatKes(payment.amountMinor) }}</strong>
+          </div>
+          <span class="subline">{{ formatDateTime(payment.paidAt) }}</span>
+          @if (payment.creditMinor > 0) {
+          <span class="subline">
+            {{ formatKes(payment.appliedMinor) }} applied · {{ formatKes(payment.creditMinor) }} credited to {{
+            item.ownerName }}
+          </span>
+          } @if (payment.note) {
+          <span class="subline">{{ payment.note }}</span>
+          }
+        </article>
+        }
+      </div>
+      }
+    </section>
+
+    @if (item.outstandingMinor > 0) {
+    <a
+      class="btn btn-primary full-width"
+      [routerLink]="['/tabs/debts', item.debt.id, 'pay']"
+      [queryParams]="{ from: 'detail' }"
+      >Pay</a
+    >
+    } } @else if (debtId()) {
+    <section class="panel">
+      <p class="empty-state">Debt not found.</p>
+      <a class="btn btn-secondary full-width back-link" [routerLink]="['/tabs/debts']">Back to debts</a>
+    </section>
+    }
+  </div>
+</ion-content>

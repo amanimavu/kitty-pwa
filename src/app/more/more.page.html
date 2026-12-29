@@ -16,12 +16,48 @@
       </div>
       <div class="stat-row">
         <span>Monthly minimum</span>
-        <strong>{{ formatKes(minimumMinor) }}</strong>
+        <strong>{{ formatKes(store.settings().monthlyMinimumMinor) }}</strong>
       </div>
       <div class="stat-row">
         <span>Kitty balance</span>
         <strong>{{ formatKes(store.balanceMinor()) }}</strong>
       </div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-heading">
+        <p class="eyebrow">Settings</p>
+        <h2>Contributions &amp; interest</h2>
+      </div>
+      <form class="form-grid" (ngSubmit)="saveSettings()">
+        <div class="field-row">
+          <label class="field">
+            <span>Monthly minimum (KES)</span>
+            <input
+              type="number"
+              name="monthlyMinimum"
+              min="1"
+              step="1"
+              inputmode="numeric"
+              [ngModel]="monthlyMinimumInput()"
+              (ngModelChange)="monthlyMinimumInput.set($event)"
+            />
+          </label>
+          <label class="field">
+            <span>Fixed interest (%)</span>
+            <input
+              type="number"
+              name="fixedInterestPercent"
+              min="0"
+              step="1"
+              inputmode="numeric"
+              [ngModel]="fixedInterestPercentInput()"
+              (ngModelChange)="fixedInterestPercentInput.set($event)"
+            />
+          </label>
+        </div>
+        <button class="btn btn-primary" type="submit" [disabled]="busy()">Save settings</button>
+      </form>
     </section>
 
     <section class="panel">
@@ -85,11 +121,17 @@
           <button class="btn btn-secondary" type="button" [disabled]="busy()" (click)="cancelImport()">Cancel</button>
         </div>
       </div>
-      } @if (error()) {
+      }
+    </section>
+
+    @if (error() || status()) {
+    <section class="status-area" aria-live="polite">
+      @if (error()) {
       <p class="form-error" role="alert">{{ error() }}</p>
       } @if (status()) {
       <p class="form-success" role="status">{{ status() }}</p>
       }
     </section>
+    }
   </div>
 </ion-content>

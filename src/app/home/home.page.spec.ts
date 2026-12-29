@@ -29,4 +29,11 @@ describe('HomePage', () => {
     expect(element.textContent).toContain('No active members yet');
     expect(element.textContent).toContain('No overdue debts');
   });
+
+  it('renders a swipeable metrics carousel with dots', () => {
+    const element: HTMLElement = fixture.nativeElement;
+    expect(element.querySelectorAll('.metric-slide')).toHaveLength(3);
+    expect(element.querySelectorAll('.metric-dot')).toHaveLength(3);
+    expect(element.querySelector('.metric-carousel')?.classList.contains('metric-carousel')).toBe(true);
+  });
 });

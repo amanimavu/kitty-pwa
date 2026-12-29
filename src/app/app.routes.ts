@@ -18,6 +18,14 @@ export const routes: Routes = [
         loadComponent: () => import('./contributions/contributions.page').then((m) => m.ContributionsPage),
       },
       {
+        path: 'debts/:debtId/pay',
+        loadComponent: () => import('./debts/debt-payment.page').then((m) => m.DebtPaymentPage),
+      },
+      {
+        path: 'debts/:debtId',
+        loadComponent: () => import('./debts/debt-detail.page').then((m) => m.DebtDetailPage),
+      },
+      {
         path: 'debts',
         loadComponent: () => import('./debts/debts.page').then((m) => m.DebtsPage),
       },

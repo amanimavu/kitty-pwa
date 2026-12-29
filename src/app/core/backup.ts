@@ -26,6 +26,8 @@ const BACKUP_COLUMNS = [
   'name',
   'active',
   'amount_minor',
+  'interest_minor',
+  'interest_percent',
   'applied_minor',
   'credit_minor',
   'month',
@@ -39,6 +41,8 @@ const BACKUP_COLUMNS = [
 
 type BackupColumn = (typeof BACKUP_COLUMNS)[number];
 type BackupRow = Partial<Record<BackupColumn, unknown>>;
+
+const OPTIONAL_BACKUP_COLUMNS = new Set<BackupColumn>(['interest_minor', 'interest_percent']);
 
 function csvCell(value: unknown): string {
   if (value === null || value === undefined) return '';
@@ -118,6 +122,7 @@ export function serializeBackup(data: BackupData, exportedAt = nowIso()): string
     schema_version: data.settings.schemaVersion,
     id: data.settings.id,
     amount_minor: data.settings.monthlyMinimumMinor,
+    interest_percent: data.settings.fixedInterestPercent,
     month: data.settings.startMonth,
   });
 
@@ -161,6 +166,7 @@ export function serializeBackup(data: BackupData, exportedAt = nowIso()): string
       id: debt.id,
       owner_member_id: debt.ownerMemberId,
       amount_minor: debt.principalMinor,
+      interest_minor: debt.fixedInterestMinor,
       timestamp: debt.disbursedAt,
       due_date: debt.dueDate,
       note: debt.note,
@@ -222,7 +228,7 @@ export function parseBackupCsv(text: string): ImportPreview {
   }
 
   const header = rawRows[0].map((cell) => cell.trim());
-  const missing = BACKUP_COLUMNS.filter((column) => !header.includes(column));
+  const missing = BACKUP_COLUMNS.filter((column) => !OPTIONAL_BACKUP_COLUMNS.has(column) && !header.includes(column));
   if (missing.length > 0) {
     throw new Error(`Backup file is missing columns: ${missing.join(', ')}`);
   }
@@ -260,10 +266,15 @@ export function parseBackupCsv(text: string): ImportPreview {
       }
       case 'settings': {
         const minimum = parseInteger(get(row, 'amount_minor'));
+        const interestPercent = parseInteger(get(row, 'interest_percent'));
         const startMonth = get(row, 'month');
         const version = parseInteger(get(row, 'schema_version')) ?? BACKUP_SCHEMA_VERSION;
         if (minimum === null || minimum <= 0) {
           errors.push(`Row ${line}: settings minimum must be a positive integer.`);
+          break;
+        }
+        if (interestPercent !== null && interestPercent < 0) {
+          errors.push(`Row ${line}: settings fixed interest must be a non-negative integer.`);
           break;
         }
         if (!isMonthKey(startMonth)) {
@@ -273,6 +284,7 @@ export function parseBackupCsv(text: string): ImportPreview {
         settings = {
           id: 'settings',
           monthlyMinimumMinor: minimum,
+          fixedInterestPercent: interestPercent ?? 0,
           startMonth,
           schemaVersion: version,
         };
@@ -340,11 +352,16 @@ export function parseBackupCsv(text: string): ImportPreview {
         const id = get(row, 'id');
         const ownerMemberId = get(row, 'owner_member_id');
         const amount = parseInteger(get(row, 'amount_minor'));
+        const interest = parseInteger(get(row, 'interest_minor'));
         const disbursedAt = get(row, 'timestamp');
         const createdAt = get(row, 'created_at');
         const dueDate = get(row, 'due_date') || undefined;
         if (!id || !ownerMemberId || amount === null || amount <= 0) {
           errors.push(`Row ${line}: debt requires id, owner, and positive amount.`);
+          break;
+        }
+        if (interest !== null && interest < 0) {
+          errors.push(`Row ${line}: debt fixed interest cannot be negative.`);
           break;
         }
         if (!isValidTimestamp(disbursedAt) || !isValidTimestamp(createdAt)) {
@@ -359,6 +376,7 @@ export function parseBackupCsv(text: string): ImportPreview {
           id,
           ownerMemberId,
           principalMinor: amount,
+          fixedInterestMinor: interest !== null && interest > 0 ? interest : undefined,
           disbursedAt,
           dueDate,
           note: get(row, 'note') || undefined,

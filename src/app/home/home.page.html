@@ -1,14 +1,32 @@
 <ion-header [translucent]="true">
   <ion-toolbar>
-    <ion-title>Kitty PWA</ion-title>
+    <ion-title>Kitty</ion-title>
   </ion-toolbar>
 </ion-header>
 
 <ion-content [fullscreen]="true" class="ion-padding">
   <div class="page-wrap home-wrap">
     <section class="panel balance-panel" aria-label="Key metrics">
-      <p class="eyebrow">{{ activeMetric().label }}</p>
-      <p class="balance-value">{{ activeMetric().value }}</p>
+      <div
+        #metricCarousel
+        class="metric-carousel"
+        role="region"
+        aria-roledescription="carousel"
+        aria-label="Key kitty metrics"
+        (scroll)="onMetricScroll($event)"
+      >
+        @for (metric of metrics(); track metric.label; let i = $index) {
+        <article
+          class="metric-slide"
+          role="group"
+          aria-roledescription="slide"
+          [attr.aria-label]="metric.label + ': ' + metric.value"
+        >
+          <p class="eyebrow">{{ metric.label }}</p>
+          <p class="balance-value">{{ metric.value }}</p>
+        </article>
+        }
+      </div>
       <div class="metric-dots">
         @for (metric of metrics(); track metric.label; let i = $index) {
         <button
@@ -16,7 +34,8 @@
           class="metric-dot"
           [class.active]="i === metricIndex()"
           [attr.aria-label]="'Show ' + metric.label"
-          (click)="metricIndex.set(i)"
+          [attr.aria-pressed]="i === metricIndex()"
+          (click)="selectMetric(i, metricCarousel)"
         ></button>
         }
       </div>

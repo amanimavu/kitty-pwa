@@ -4,7 +4,9 @@ test('shows the landing screen and bottom tabs', async ({ page }) => {
   await page.goto('/');
 
   await expect(page).toHaveURL(/\/tabs\/home$/);
-  await expect(page.getByText('Kitty PWA')).toBeVisible();
+  await expect(page).toHaveTitle('Kitty');
+  await expect(page.locator('#app-splash')).toHaveCount(0);
+  await expect(page.getByText('Kitty', { exact: true })).toBeVisible();
   await expect(page.getByText('Kitty balance')).toBeVisible();
   await expect(page.getByText('No active members yet')).toBeVisible();
   await expect(page.getByText('No overdue debts')).toBeVisible();
@@ -30,33 +32,130 @@ test('records members, partial contributions, debt, cross-member payment, and pe
   await page.getByRole('button', { name: 'Add', exact: true }).click();
   await expect(page.getByText('Jane added.')).toBeVisible();
 
-  // Partial contribution of 150, then another 200 completes the month and starts the next
+  // Contributions screen shows year selector, 12 months, and member statuses
   await page.locator('ion-tab-button[tab="contributions"]').click();
-  await page.locator('select[name="memberId"]').selectOption({ label: 'John' });
-  await page.locator('input[name="amount"]').fill('150');
-  await expect(page.getByText('Allocation preview')).toBeVisible();
+  await expect(page.locator('.year-label')).toHaveText(String(new Date().getFullYear()));
+  await expect(page.locator('.month-tile')).toHaveCount(12);
+  await expect(page.locator('.status-row').filter({ hasText: 'John' })).toBeVisible();
+
+  // Partial contribution of 150 through the modal form
   await page.getByRole('button', { name: 'Record contribution' }).click();
+  const modal = page.locator('ion-modal');
+  await modal.locator('select[name="memberId"]').selectOption({ label: 'John' });
+  await modal.locator('input[name="amount"]').fill('150');
+  await expect(modal.getByText('Allocation preview')).toBeVisible();
+  await modal.getByRole('button', { name: 'Save contribution' }).click();
   await expect(page.getByText('Contribution recorded.')).toBeVisible();
 
-  await page.locator('input[name="amount"]').fill('200');
-  await page.getByRole('button', { name: 'Record contribution' }).click();
-  await expect(page.locator('.history-card')).toHaveCount(2);
+  const johnStatus = page.locator('.status-row').filter({ hasText: 'John' });
+  await expect(johnStatus).toContainText('KSH 150');
 
-  // Disburse a debt to John with a past due date
+  // Another 200 completes the month and starts the next
+  await page.getByRole('button', { name: 'Record contribution' }).click();
+  await modal.locator('select[name="memberId"]').selectOption({ label: 'John' });
+  await modal.locator('input[name="amount"]').fill('200');
+  await modal.getByRole('button', { name: 'Save contribution' }).click();
+  await expect(johnStatus).toContainText('KSH 300');
+  await expect(johnStatus.locator('.status-check')).toHaveClass(/paid/);
+
+  // More than 300 can be credited to a specific month
+  const now = new Date();
+  const currentMonth = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+  await page.getByRole('button', { name: 'Record contribution' }).click();
+  await modal.locator('select[name="memberId"]').selectOption({ label: 'John' });
+  await modal.locator('input[name="amount"]').fill('500');
+  await modal.locator('input[name="targetMonth"]').fill(currentMonth);
+  await expect(modal.locator('.preview-row')).toContainText('KSH 500');
+  await modal.getByRole('button', { name: 'Save contribution' }).click();
+  await expect(johnStatus).toContainText('KSH 800');
+
+  // Configure fixed interest under More
+  await page.locator('ion-tab-button[tab="more"]').click();
+  await page.locator('input[name="fixedInterestPercent"]').fill('10');
+  await page.getByRole('button', { name: 'Save settings' }).click();
+  await expect(page.getByText('Settings updated.')).toBeVisible();
+
+  // Disburse a debt to John with configured fixed interest and a past due date
   await page.locator('ion-tab-button[tab="debts"]').click();
-  await page.locator('select[name="ownerMemberId"]').selectOption({ label: 'John' });
-  await page.locator('input[name="principal"]').fill('1000');
-  await page.locator('input[name="dueDate"]').fill('2020-01-01');
-  await page.getByRole('button', { name: 'Record disbursement' }).click();
+  await page.getByRole('button', { name: 'Add debt' }).click();
+  const debtModal = page.locator('ion-modal.debt-modal');
+  await debtModal.locator('select[name="ownerMemberId"]').selectOption({ label: 'John' });
+  await debtModal.locator('input[name="principal"]').fill('1000');
+  await expect(debtModal.locator('.preview-box')).toContainText('KSH 100');
+  await expect(debtModal.locator('.preview-box')).toContainText('KSH 1,100');
+  await debtModal.locator('input[name="dueDate"]').fill('2020-01-01');
+  await debtModal.getByRole('button', { name: 'Record disbursement' }).click();
   await expect(page.getByText('Disbursement recorded.')).toBeVisible();
 
-  // Jane pays John's debt with an overpayment; credit belongs to John
-  await page.locator('select[name="debtId"]').selectOption({ index: 1 });
-  await page.locator('input[name="paymentAmount"]').fill('1200');
+  // Debt card opens detail screen
+  const debtCard = page.locator('.debt-card').filter({ hasText: 'John' });
+  await expect(debtCard).toContainText('KSH 1,100');
+  await debtCard.locator('.debt-card-main').click();
+  await expect(page).toHaveURL(/\/tabs\/debts\/debt_/);
+  await expect(page.getByText('Debt details')).toBeVisible();
+  await expect(page.getByText('KSH 1,100').first()).toBeVisible();
+  await expect(page.getByText('KSH 1,000').first()).toBeVisible();
+  await expect(page.getByText('KSH 100').first()).toBeVisible();
+
+  // Pay from details opens payment; Back returns to details
+  const paymentPage = page.locator('app-debt-payment');
+  await page.getByRole('link', { name: 'Pay' }).click();
+  await expect(page).toHaveURL(/\/tabs\/debts\/debt_.+\/pay\?from=detail$/);
+  await paymentPage.getByRole('button', { name: 'Back' }).click();
+  await expect(page).toHaveURL(/\/tabs\/debts\/debt_[^/]+$/);
+
+  // Back from detail returns to the debts list
+  await page.locator('app-debt-detail').getByRole('button', { name: 'Back' }).click();
+  await expect(page).toHaveURL(/\/tabs\/debts$/);
+
+  // Pay from the debt card opens payment; Back returns to the list
+  const payFromCard = debtCard.locator('.debt-pay-btn');
+  await payFromCard.click();
+  await expect(page).toHaveURL(/\/tabs\/debts\/debt_.+\/pay\?from=list$/);
+  const paymentAmountInput = page.locator('input[name="paymentAmount"]');
+  await expect(paymentAmountInput).toHaveAttribute('min', '1');
+  await expect(paymentAmountInput).toHaveAttribute('step', '1');
+  await paymentAmountInput.fill('500');
+  await page.locator('select[name="payerMemberId"]').selectOption({ label: 'Jane' });
+  await page.locator('input[name="paymentNote"]').fill('Unsubmitted draft');
+
+  // Navigating away without saving clears the draft when returning
+  await paymentPage.getByRole('button', { name: 'Back' }).click();
+  await expect(page).toHaveURL(/\/tabs\/debts$/);
+  await payFromCard.click();
+  await expect(page).toHaveURL(/\/tabs\/debts\/debt_.+\/pay\?from=list$/);
+  await expect(page.locator('input[name="paymentAmount"]')).toHaveValue('1100');
+  await expect(page.locator('select[name="payerMemberId"]')).toHaveValue('');
+  await expect(page.locator('input[name="payerName"]')).toHaveValue('');
+  await expect(page.locator('input[name="paymentNote"]')).toHaveValue('');
+  await expect(page.locator('select[name="payerMemberId"] option').first()).toHaveText('');
+
+  // Selecting a payer member swaps the caret for a clear action
+  await page.locator('select[name="payerMemberId"]').selectOption({ label: 'Jane' });
+  await expect(page.locator('input[name="payerName"]')).toHaveValue('Jane');
+  await expect(paymentPage.locator('.select-clear')).toBeVisible();
+  await expect(paymentPage.locator('.select-caret')).toHaveCount(0);
+  await paymentPage.locator('.select-clear').click();
+  await expect(page.locator('select[name="payerMemberId"]')).toHaveValue('');
+  await expect(page.locator('input[name="payerName"]')).toHaveValue('');
+  await expect(paymentPage.locator('.select-caret')).toBeVisible();
+
+  await page.locator('input[name="paymentAmount"]').fill('1300');
   await page.locator('select[name="payerMemberId"]').selectOption({ label: 'Jane' });
   await page.getByRole('button', { name: 'Record payment' }).click();
   await expect(page.getByText('Payment recorded.')).toBeVisible();
-  await expect(page.getByText('Jane paid for John')).toBeVisible();
+  await expect(page).toHaveURL(/\/tabs\/debts(?:\?.*)?$/);
+
+  // Payment appears in debt details
+  await debtCard.locator('.debt-card-main').click();
+  await expect(page).toHaveURL(/\/tabs\/debts\/debt_/);
+  const paymentRow = page.locator('.payment-row').filter({ hasText: 'Jane' });
+  await expect(paymentRow).toContainText('KSH 1,300');
+  await expect(paymentRow).toContainText('credited to John');
+
+  // Overpayment credit belongs to John and appears on the debts tab
+  await page.locator('app-debt-detail').getByRole('button', { name: 'Back' }).click();
+  await expect(page).toHaveURL(/\/tabs\/debts$/);
   await expect(page.getByText('Member credits')).toBeVisible();
   await expect(page.locator('.simple-row').filter({ hasText: 'John' })).toContainText('KSH 200');
 

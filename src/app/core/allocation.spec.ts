@@ -47,4 +47,22 @@ describe('allocateContribution', () => {
     expect(() => allocateContribution({ ...base, amountMinor: 0 })).toThrow();
     expect(() => allocateContribution({ ...base, amountMinor: -100 })).toThrow();
   });
+
+  it('credits the full amount to an explicit target month above the minimum', () => {
+    expect(allocateContribution({ ...base, amountMinor: 50_000, targetMonth: '2026-01' })).toEqual([
+      { month: '2026-01', amountMinor: 50_000 },
+    ]);
+  });
+
+  it('credits an explicit target month instead of an older partial month', () => {
+    const existingByMonth = { '2026-01': 10_000 };
+    expect(
+      allocateContribution({
+        ...base,
+        existingByMonth,
+        amountMinor: 45_000,
+        targetMonth: '2026-03',
+      }),
+    ).toEqual([{ month: '2026-03', amountMinor: 45_000 }]);
+  });
 });

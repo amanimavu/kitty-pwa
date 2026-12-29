@@ -29,6 +29,7 @@ export interface Debt {
   id: string;
   ownerMemberId: string;
   principalMinor: number;
+  fixedInterestMinor?: number;
   disbursedAt: string;
   dueDate?: string;
   note?: string;
@@ -62,6 +63,7 @@ export interface CreditLedgerEntry {
 export interface AppSettings {
   id: 'settings';
   monthlyMinimumMinor: number;
+  fixedInterestPercent: number;
   startMonth: string;
   schemaVersion: number;
 }
@@ -72,11 +74,14 @@ export interface MonthlyMemberStatus {
   creditedMinor: number;
   minimumMinor: number;
   status: ContributionStatus;
+  lastContributionAt?: string;
 }
 
 export interface DebtSummary {
   debt: Debt;
   ownerName: string;
+  fixedInterestMinor: number;
+  totalOwedMinor: number;
   paidMinor: number;
   appliedCreditMinor: number;
   outstandingMinor: number;

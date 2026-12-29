@@ -1,0 +1,117 @@
+.payment-wrap {
+  gap: 16px;
+}
+
+.back-button {
+  --color: var(--kitty-accent);
+  font-weight: 700;
+}
+
+.payment-summary {
+  display: grid;
+  gap: 6px;
+}
+
+.summary-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.summary-row strong {
+  font-size: 18px;
+}
+
+.subline {
+  color: var(--kitty-muted);
+  font-size: 12px;
+}
+
+.select-wrap {
+  position: relative;
+}
+
+.select-wrap select {
+  appearance: none;
+  -webkit-appearance: none;
+  padding-right: 42px;
+}
+
+.select-caret {
+  position: absolute;
+  right: 15px;
+  top: 50%;
+  width: 8px;
+  height: 8px;
+  border-right: 2px solid #b6bbc5;
+  border-bottom: 2px solid #b6bbc5;
+  transform: translateY(-65%) rotate(45deg);
+  pointer-events: none;
+}
+
+.select-clear {
+  position: absolute;
+  right: 5px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: #b6bbc5;
+  cursor: pointer;
+  padding: 0;
+}
+
+.select-clear:hover,
+.select-clear:focus-visible {
+  color: var(--kitty-accent);
+  outline: none;
+}
+
+.select-clear svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+.amount-with-action {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+}
+
+.amount-with-action .field {
+  flex: 1;
+}
+
+.full-btn {
+  margin-bottom: 2px;
+  white-space: nowrap;
+}
+
+.full-width {
+  width: 100%;
+}
+
+.view-debt {
+  margin-top: 14px;
+}
+
+@media (max-width: 420px) {
+  .amount-with-action {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .full-btn {
+    align-self: flex-start;
+  }
+}

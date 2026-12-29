@@ -1,0 +1,124 @@
+<ion-header [translucent]="true">
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-button class="back-button" (click)="goBack()">Back</ion-button>
+    </ion-buttons>
+    <ion-title>Pay debt</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true" class="ion-padding">
+  <div class="page-wrap payment-wrap">
+    @if (!store.loaded()) {
+    <p class="empty-state">Loading…</p>
+    } @else if (selectedDebt(); as debt) {
+    <section class="panel payment-summary">
+      <div class="summary-row">
+        <span class="member-name">{{ debt.ownerName }}</span>
+        <strong>{{ formatKes(debt.outstandingMinor) }}</strong>
+      </div>
+      <span class="subline">Disbursed {{ formatDateTime(debt.debt.disbursedAt) }}</span>
+    </section>
+
+    @if (debt.outstandingMinor > 0) {
+    <section class="panel">
+      <form class="form-grid" (ngSubmit)="recordPayment()">
+        <div class="amount-with-action">
+          <label class="field">
+            <span>Payment amount (KES)</span>
+            <input
+              type="number"
+              name="paymentAmount"
+              min="1"
+              step="1"
+              inputmode="decimal"
+              placeholder="Partial or full amount"
+              [ngModel]="paymentAmountInput()"
+              (ngModelChange)="paymentAmountInput.set($event)"
+            />
+          </label>
+          <button class="btn btn-small btn-secondary full-btn" type="button" (click)="fillFullAmount()">
+            Full amount
+          </button>
+        </div>
+
+        <div class="field-row">
+          <div class="field">
+            <label for="payer-member">Payer member (optional)</label>
+            <div class="select-wrap">
+              <select
+                id="payer-member"
+                name="payerMemberId"
+                [ngModel]="payerMemberId()"
+                (ngModelChange)="setPayerMember($event)"
+              >
+                <option value=""></option>
+                @for (member of store.sortedMembers(); track member.id) {
+                <option [value]="member.id">{{ member.name }}</option>
+                }
+              </select>
+              @if (payerMemberId()) {
+              <button class="select-clear" type="button" aria-label="Clear payer member" (click)="clearPayerMember()">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M7 7l10 10M17 7L7 17" />
+                </svg>
+              </button>
+              } @else {
+              <span class="select-caret" aria-hidden="true"></span>
+              }
+            </div>
+          </div>
+          <label class="field">
+            <span>Paid by (name)</span>
+            <input
+              type="text"
+              name="payerName"
+              placeholder="Person who made the payment"
+              [ngModel]="payerName()"
+              (ngModelChange)="payerName.set($event)"
+            />
+          </label>
+        </div>
+
+        <div class="field-row">
+          <label class="field">
+            <span>Date &amp; time</span>
+            <input
+              type="datetime-local"
+              name="paidAt"
+              [ngModel]="paidAtInput()"
+              (ngModelChange)="paidAtInput.set($event)"
+            />
+          </label>
+          <label class="field">
+            <span>Note (optional)</span>
+            <input
+              type="text"
+              name="paymentNote"
+              placeholder="e.g. M-Pesa ref"
+              [ngModel]="paymentNote()"
+              (ngModelChange)="paymentNote.set($event)"
+            />
+          </label>
+        </div>
+
+        @if (paymentError()) {
+        <p class="form-error" role="alert">{{ paymentError() }}</p>
+        }
+
+        <button class="btn btn-primary" type="submit">Record payment</button>
+      </form>
+    </section>
+    } @else {
+    <section class="panel">
+      <p class="empty-state">This debt is fully paid.</p>
+      <a class="btn btn-secondary full-width view-debt" [routerLink]="['/tabs/debts', debt.debt.id]"> View debt </a>
+    </section>
+    } } @else if (debtId()) {
+    <section class="panel">
+      <p class="empty-state">Debt not found.</p>
+      <a class="btn btn-secondary full-width view-debt" [routerLink]="['/tabs/debts']">Back to debts</a>
+    </section>
+    }
+  </div>
+</ion-content>

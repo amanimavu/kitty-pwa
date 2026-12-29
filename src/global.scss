@@ -62,6 +62,15 @@ ion-header ion-toolbar {
   --border-color: rgba(255, 255, 255, 0.06);
 }
 
+ion-modal {
+  --background: var(--kitty-bg);
+}
+
+ion-toolbar ion-button {
+  --color: var(--kitty-accent);
+  font-weight: 700;
+}
+
 .page-wrap {
   width: 100%;
   max-width: 760px;
@@ -207,4 +216,157 @@ h2 {
   color: #a7e8c0;
   background: rgba(80, 200, 120, 0.12);
   border: 1px solid rgba(80, 200, 120, 0.25);
+}
+
+.metric-carousel {
+  display: flex;
+  width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-snap-type: x mandatory;
+  scroll-behavior: smooth;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+}
+
+.metric-carousel::-webkit-scrollbar {
+  display: none;
+}
+
+.metric-slide {
+  flex: 0 0 100%;
+  min-width: 100%;
+  padding: 16px 16px 0;
+  box-sizing: border-box;
+  scroll-snap-align: center;
+  scroll-snap-stop: always;
+}
+
+.muted {
+  color: #9a9faa;
+  font-size: 13px;
+  margin: 6px 0 0;
+}
+
+.muted.small {
+  font-size: 12px;
+}
+
+.field-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.preview-box {
+  display: grid;
+  gap: 8px;
+  border: 1px solid rgba(240, 179, 90, 0.35);
+  background: rgba(240, 179, 90, 0.07);
+  border-radius: 12px;
+  padding: 12px;
+}
+
+.preview-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 14px;
+}
+
+.calendar-panel {
+  display: grid;
+  gap: 16px;
+}
+
+.year-selector {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border: 1px solid rgba(125, 156, 232, 0.55);
+  border-radius: 12px;
+  background: rgba(125, 156, 232, 0.06);
+  padding: 4px 6px;
+}
+
+.year-btn {
+  width: 40px;
+  height: 40px;
+  border: none;
+  border-radius: 10px;
+  background: transparent;
+  color: #b9c8f5;
+  font-size: 26px;
+  line-height: 1;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+}
+
+.year-btn:focus-visible,
+.month-tile:focus-visible {
+  outline: 2px solid rgba(240, 179, 90, 0.5);
+  outline-offset: 2px;
+}
+
+.year-label {
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.months-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+}
+
+.month-tile {
+  border: 1px solid rgba(125, 156, 232, 0.45);
+  background: rgba(255, 255, 255, 0.02);
+  color: #dce3f5;
+  border-radius: 12px;
+  min-height: 58px;
+  padding: 6px 4px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  cursor: pointer;
+  font: inherit;
+}
+
+.month-tile.selected {
+  border-color: var(--kitty-accent);
+  background: rgba(240, 179, 90, 0.12);
+  color: #fff;
+  box-shadow: inset 0 0 0 1px rgba(240, 179, 90, 0.35);
+}
+
+.month-name {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.month-mark {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: transparent;
+}
+
+.month-mark.paid {
+  background: #7fd1a2;
+}
+
+.month-mark.partial {
+  background: #7d9ce8;
+}
+
+@media (max-width: 420px) {
+  .field-row {
+    grid-template-columns: 1fr;
+  }
 }

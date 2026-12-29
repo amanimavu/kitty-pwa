@@ -32,6 +32,16 @@
   width: 100%;
 }
 
+.status-area {
+  display: grid;
+  gap: 8px;
+}
+
+.status-area .form-error,
+.status-area .form-success {
+  margin: 0;
+}
+
 .file-button {
   display: inline-flex;
   align-items: center;

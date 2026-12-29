@@ -6,6 +6,7 @@ function sampleBackup(): BackupData {
     settings: {
       id: 'settings',
       monthlyMinimumMinor: 30_000,
+      fixedInterestPercent: 10,
       startMonth: '2026-01',
       schemaVersion: 1,
     },
@@ -45,6 +46,7 @@ function sampleBackup(): BackupData {
         id: 'debt_1',
         ownerMemberId: 'mem_john',
         principalMinor: 50_000,
+        fixedInterestMinor: 5_000,
         disbursedAt: '2026-01-15T10:00:00.000Z',
         dueDate: '2026-01-30',
         note: 'School fees',
@@ -102,5 +104,11 @@ describe('CSV backup', () => {
 
   it('rejects a CSV missing required columns', () => {
     expect(() => parseBackupCsv('record_type,id\nmeta,1\n')).toThrow(/missing columns/i);
+  });
+
+  it('defaults fixed interest to 0 for legacy backups without the column value', () => {
+    const csv = serializeBackup(sampleBackup()).replace(/^settings,.*$/m, (line) => line.replace(/,10,/, ',,'));
+    const parsed = parseBackupCsv(csv);
+    expect(parsed.data.settings.fixedInterestPercent).toBe(0);
   });
 });

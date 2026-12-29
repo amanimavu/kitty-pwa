@@ -52,6 +52,38 @@ describe('KittyStoreService', () => {
     });
   });
 
+  it('allows placing more than the minimum on a target month without spilling to other months', async () => {
+    const john = await store.addMember('John');
+    await store.recordContribution({
+      memberId: john.id,
+      amountMinor: 50_000,
+      receivedAt: '2026-01-10T10:00:00.000Z',
+      targetMonth: '2026-03',
+    });
+
+    const march = store.monthlyStatuses('2026-03').find((item) => item.member.id === john.id);
+    expect(march?.status).toBe('paid');
+    expect(march?.creditedMinor).toBe(50_000);
+    expect(store.monthlyStatuses('2026-01').find((item) => item.member.id === john.id)?.status).toBe('unpaid');
+    expect(store.existingAllocationsByMonth(john.id)).toEqual({ '2026-03': 50_000 });
+  });
+
+  it('adds fixed interest to the total owed without changing the disbursed principal', async () => {
+    const john = await store.addMember('John');
+    await store.recordDisbursement({
+      ownerMemberId: john.id,
+      principalMinor: 50_000,
+      fixedInterestMinor: 5_000,
+      disbursedAt: '2026-01-15T10:00:00.000Z',
+    });
+
+    const debt = store.debtSummaries()[0];
+    expect(debt.fixedInterestMinor).toBe(5_000);
+    expect(debt.totalOwedMinor).toBe(55_000);
+    expect(debt.outstandingMinor).toBe(55_000);
+    expect(store.totalDisbursedMinor()).toBe(50_000);
+  });
+
   it('credits debt payments to the owner when another member pays, and tracks overpayment credit', async () => {
     const john = await store.addMember('John');
     const jane = await store.addMember('Jane');
@@ -103,6 +135,32 @@ describe('KittyStoreService', () => {
     expect(newDebt?.appliedCreditMinor).toBe(10_000);
     expect(store.memberCredits().get(john.id)).toBe(0);
     expect(store.balanceMinor()).toBe(-20_000);
+  });
+
+  it('updates settings and applies the configured minimum and fixed interest percentage', async () => {
+    const john = await store.addMember('John');
+    await store.updateSettings({ monthlyMinimumMinor: 50_000, fixedInterestPercent: 10 });
+
+    expect(store.settings().monthlyMinimumMinor).toBe(50_000);
+    expect(store.settings().fixedInterestPercent).toBe(10);
+
+    await store.recordContribution({
+      memberId: john.id,
+      amountMinor: 50_000,
+      receivedAt: '2026-01-05T10:00:00.000Z',
+    });
+    const status = store.monthlyStatuses('2026-01').find((item) => item.member.id === john.id);
+    expect(status?.status).toBe('paid');
+    expect(status?.minimumMinor).toBe(50_000);
+
+    await store.recordDisbursement({
+      ownerMemberId: john.id,
+      principalMinor: 50_000,
+      disbursedAt: '2026-01-15T10:00:00.000Z',
+    });
+    const debt = store.debtSummaries()[0];
+    expect(debt.fixedInterestMinor).toBe(5_000);
+    expect(debt.totalOwedMinor).toBe(55_000);
   });
 
   it('exports and restores a backup', async () => {

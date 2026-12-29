@@ -2,53 +2,64 @@
   margin-bottom: 14px;
 }
 
-.muted {
-  color: #9a9faa;
-  font-size: 13px;
-  margin: 6px 0 0;
-}
-
-.muted.small {
-  font-size: 12px;
-}
-
-.field-row {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 10px;
-}
-
-.preview-box {
-  display: grid;
-  gap: 8px;
-  border: 1px solid rgba(240, 179, 90, 0.35);
-  background: rgba(240, 179, 90, 0.07);
+.status-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: rgba(255, 255, 255, 0.025);
+  border: 1px solid rgba(125, 156, 232, 0.3);
   border-radius: 12px;
   padding: 12px;
 }
 
-.preview-row {
-  display: flex;
-  justify-content: space-between;
-  gap: 10px;
-  font-size: 14px;
+.status-row.paid {
+  border-color: rgba(240, 179, 90, 0.35);
 }
 
-.history-card {
+.status-check {
+  width: 34px;
+  height: 34px;
+  flex: 0 0 auto;
+  border-radius: 9px;
+  border: 2px solid #7f858f;
   display: grid;
-  gap: 8px;
+  place-items: center;
+  font-weight: 700;
+  color: transparent;
 }
 
-.row-main {
+.status-check.paid {
+  background: rgba(240, 179, 90, 0.16);
+  border-color: var(--kitty-accent);
+  color: var(--kitty-accent);
+}
+
+.status-check.partial {
+  border-color: var(--kitty-blue);
+  color: var(--kitty-blue);
+}
+
+.status-main {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 3px;
+}
+
+.status-line {
   display: flex;
   justify-content: space-between;
-  align-items: flex-start;
+  align-items: center;
   gap: 12px;
 }
 
-.row-main > div {
-  display: grid;
-  gap: 2px;
+.status-amount {
+  white-space: nowrap;
+}
+
+.status-amount.zero {
+  color: var(--kitty-muted);
+  font-weight: 500;
 }
 
 .subline {
@@ -57,22 +68,19 @@
   margin: 0;
 }
 
-.allocation-tags {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
+.record-btn {
+  margin-top: 14px;
 }
 
-.tag {
-  font-size: 12px;
-  border-radius: 999px;
-  padding: 4px 8px;
-  background: rgba(255, 255, 255, 0.06);
-  color: #d5d8de;
+.full-width {
+  width: 100%;
 }
 
-@media (max-width: 420px) {
-  .field-row {
-    grid-template-columns: 1fr;
-  }
+ion-modal {
+  --background: var(--kitty-bg);
+}
+
+.modal-wrap {
+  max-width: 620px;
+  margin: 0 auto;
 }

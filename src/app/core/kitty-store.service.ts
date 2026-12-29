@@ -26,9 +26,18 @@ export function defaultSettings(): AppSettings {
   return {
     id: 'settings',
     monthlyMinimumMinor: MONTHLY_MINIMUM_MINOR,
+    fixedInterestPercent: 0,
     startMonth: currentMonthKey(),
     schemaVersion: SCHEMA_VERSION,
   };
+}
+
+function normalizeSettings(settings: AppSettings): AppSettings {
+  const fixedInterestPercent =
+    Number.isInteger(settings.fixedInterestPercent) && settings.fixedInterestPercent >= 0
+      ? settings.fixedInterestPercent
+      : 0;
+  return { ...settings, fixedInterestPercent };
 }
 
 @Injectable({ providedIn: 'root' })
@@ -108,13 +117,17 @@ export class KittyStoreService {
 
     return this.debts()
       .map((debt) => {
+        const fixedInterestMinor = debt.fixedInterestMinor ?? 0;
+        const totalOwedMinor = debt.principalMinor + fixedInterestMinor;
         const paidMinor = paidByDebt.get(debt.id) ?? 0;
         const appliedCreditMinor = creditAppliedByDebt.get(debt.id) ?? 0;
-        const outstandingMinor = Math.max(0, debt.principalMinor - paidMinor - appliedCreditMinor);
+        const outstandingMinor = Math.max(0, totalOwedMinor - paidMinor - appliedCreditMinor);
         const overdue = outstandingMinor > 0 && !!debt.dueDate && debt.dueDate < today;
         return {
           debt,
           ownerName: names.get(debt.ownerMemberId) ?? 'Unknown member',
+          fixedInterestMinor,
+          totalOwedMinor,
           paidMinor,
           appliedCreditMinor,
           outstandingMinor,
@@ -165,8 +178,12 @@ export class KittyStoreService {
     try {
       await this.db.open();
       const existingSettings = await this.db.settings.get('settings');
-      if (!existingSettings) {
-        await this.db.settings.put(defaultSettings());
+      const settings = normalizeSettings(existingSettings ?? defaultSettings());
+      if (
+        !existingSettings ||
+        normalizeSettings(existingSettings).fixedInterestPercent !== existingSettings.fixedInterestPercent
+      ) {
+        await this.db.settings.put(settings);
       }
       await this.reload();
       this.loaded.set(true);
@@ -193,7 +210,7 @@ export class KittyStoreService {
     this.debts.set(debts);
     this.payments.set(payments);
     this.credits.set(credits);
-    this.settings.set(settings ?? defaultSettings());
+    this.settings.set(normalizeSettings(settings ?? defaultSettings()));
   }
 
   monthlyContributedMinor(month: string): number {
@@ -205,15 +222,34 @@ export class KittyStoreService {
   monthlyStatuses(month: string): MonthlyMemberStatus[] {
     const minimumMinor = this.settings().monthlyMinimumMinor;
     const totals = new Map<string, number>();
+    const latestContribution = new Map<string, string>();
+    const receivedAtByContribution = new Map(
+      this.contributions().map((contribution) => [contribution.id, contribution.receivedAt]),
+    );
+
     for (const allocation of this.allocations()) {
       if (allocation.month !== month) continue;
       totals.set(allocation.memberId, (totals.get(allocation.memberId) ?? 0) + allocation.amountMinor);
+      const receivedAt = receivedAtByContribution.get(allocation.contributionId);
+      if (receivedAt) {
+        const previous = latestContribution.get(allocation.memberId);
+        if (!previous || receivedAt > previous) {
+          latestContribution.set(allocation.memberId, receivedAt);
+        }
+      }
     }
 
     return this.activeMembers().map((member) => {
       const creditedMinor = totals.get(member.id) ?? 0;
       const status = creditedMinor >= minimumMinor ? 'paid' : creditedMinor > 0 ? 'partial' : 'unpaid';
-      return { member, month, creditedMinor, minimumMinor, status };
+      return {
+        member,
+        month,
+        creditedMinor,
+        minimumMinor,
+        status,
+        lastContributionAt: latestContribution.get(member.id),
+      };
     });
   }
 
@@ -328,6 +364,7 @@ export class KittyStoreService {
   async recordDisbursement(input: {
     ownerMemberId: string;
     principalMinor: number;
+    fixedInterestMinor?: number;
     disbursedAt: string;
     dueDate?: string;
     note?: string;
@@ -338,6 +375,12 @@ export class KittyStoreService {
     if (!Number.isInteger(input.principalMinor) || input.principalMinor <= 0) {
       throw new Error('Enter a valid disbursement amount.');
     }
+    const appliedInterestPercent = this.settings().fixedInterestPercent ?? 0;
+    const fixedInterestMinor =
+      input.fixedInterestMinor ?? Math.round((input.principalMinor * appliedInterestPercent) / 100);
+    if (!Number.isInteger(fixedInterestMinor) || fixedInterestMinor < 0) {
+      throw new Error('Enter a valid fixed interest amount.');
+    }
 
     const debtId = generateId('debt');
     const createdAt = nowIso();
@@ -345,6 +388,7 @@ export class KittyStoreService {
       id: debtId,
       ownerMemberId: input.ownerMemberId,
       principalMinor: input.principalMinor,
+      fixedInterestMinor: fixedInterestMinor > 0 ? fixedInterestMinor : undefined,
       disbursedAt: input.disbursedAt,
       dueDate: input.dueDate || undefined,
       note: input.note?.trim() || undefined,
@@ -352,7 +396,8 @@ export class KittyStoreService {
     };
 
     const availableCredit = Math.max(0, this.memberCredits().get(input.ownerMemberId) ?? 0);
-    const applyCreditMinor = input.applyCredit === false ? 0 : Math.min(availableCredit, input.principalMinor);
+    const totalOwedMinor = input.principalMinor + fixedInterestMinor;
+    const applyCreditMinor = input.applyCredit === false ? 0 : Math.min(availableCredit, totalOwedMinor);
 
     const creditEntry: CreditLedgerEntry | null =
       applyCreditMinor > 0
@@ -427,9 +472,25 @@ export class KittyStoreService {
     await this.reload();
   }
 
+  async updateSettings(input: { monthlyMinimumMinor: number; fixedInterestPercent: number }): Promise<void> {
+    if (!Number.isInteger(input.monthlyMinimumMinor) || input.monthlyMinimumMinor <= 0) {
+      throw new Error('Enter a valid monthly minimum.');
+    }
+    if (!Number.isInteger(input.fixedInterestPercent) || input.fixedInterestPercent < 0) {
+      throw new Error('Enter a whole number for fixed interest.');
+    }
+    const current = normalizeSettings(this.settings());
+    await this.db.settings.put({
+      ...current,
+      monthlyMinimumMinor: input.monthlyMinimumMinor,
+      fixedInterestPercent: input.fixedInterestPercent,
+    });
+    await this.reload();
+  }
+
   async setStartMonth(month: string): Promise<void> {
     if (!isMonthKey(month)) throw new Error('Select a valid start month.');
-    const current = this.settings();
+    const current = normalizeSettings(this.settings());
     await this.db.settings.put({ ...current, startMonth: month });
     await this.reload();
   }

@@ -1,0 +1,115 @@
+.detail-wrap {
+  gap: 16px;
+}
+
+.detail-notice {
+  margin: 0;
+}
+
+.back-button {
+  --color: var(--kitty-accent);
+  font-weight: 700;
+}
+
+.detail-hero {
+  display: grid;
+  gap: 14px;
+}
+
+.hero-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.hero-amount {
+  display: block;
+  margin-top: 4px;
+  font-size: 28px;
+  line-height: 1.15;
+}
+
+.owner-name {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.status-pill {
+  border-radius: 999px;
+  padding: 5px 10px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.status-pill.paid {
+  color: #7fd1a2;
+  background: rgba(80, 200, 120, 0.12);
+  border: 1px solid rgba(80, 200, 120, 0.28);
+}
+
+.status-pill.overdue {
+  color: #ff9d9d;
+  background: rgba(255, 107, 107, 0.1);
+  border: 1px solid rgba(255, 107, 107, 0.28);
+}
+
+.panel-heading {
+  margin-bottom: 12px;
+}
+
+.detail-list {
+  display: grid;
+  gap: 12px;
+}
+
+.detail-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  font-size: 14px;
+}
+
+.detail-row span {
+  color: var(--kitty-muted);
+  flex: 0 0 auto;
+}
+
+.detail-row strong {
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+
+.total-row {
+  padding-top: 12px;
+  border-top: 1px solid var(--kitty-border);
+}
+
+.payment-row {
+  display: grid;
+  gap: 5px;
+}
+
+.payment-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.subline {
+  color: var(--kitty-muted);
+  font-size: 12px;
+}
+
+.full-width {
+  width: 100%;
+}
+
+.back-link {
+  margin-top: 14px;
+}

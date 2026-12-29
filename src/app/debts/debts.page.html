@@ -1,140 +1,44 @@
 <ion-header [translucent]="true">
   <ion-toolbar>
     <ion-title>Debts</ion-title>
+    <ion-buttons slot="end">
+      <ion-button class="toolbar-action" (click)="openForm()">Add debt</ion-button>
+    </ion-buttons>
   </ion-toolbar>
 </ion-header>
 
 <ion-content [fullscreen]="true" class="ion-padding">
-  <div class="page-wrap">
-    <section class="panel">
-      <div class="panel-heading">
-        <p class="eyebrow">Money out</p>
-        <h2>Record disbursement</h2>
-        <p class="muted">Every debt is owned by a member. Disbursements reduce the kitty balance.</p>
-      </div>
+  <div class="page-wrap debts-wrap">
+    @if (notice()) {
+    <p class="form-success debt-notice" role="status">{{ notice() }}</p>
+    }
 
-      <form class="form-grid" (ngSubmit)="recordDisbursement()">
-        <label class="field">
-          <span>Debt owner</span>
-          <select name="ownerMemberId" [ngModel]="ownerMemberId()" (ngModelChange)="ownerMemberId.set($event)">
-            <option value="">Select member</option>
-            @for (member of store.activeMembers(); track member.id) {
-            <option [value]="member.id">{{ member.name }}</option>
-            }
-          </select>
-        </label>
-
-        <label class="field">
-          <span>Amount (KES)</span>
-          <input
-            type="number"
-            name="principal"
-            min="0.01"
-            step="0.01"
-            inputmode="decimal"
-            placeholder="e.g. 500"
-            [ngModel]="principalInput()"
-            (ngModelChange)="principalInput.set($event)"
-          />
-        </label>
-
-        <div class="field-row">
-          <label class="field">
-            <span>Date &amp; time</span>
-            <input
-              type="datetime-local"
-              name="disbursedAt"
-              [ngModel]="disbursedAtInput()"
-              (ngModelChange)="disbursedAtInput.set($event)"
-            />
-          </label>
-          <label class="field">
-            <span>Due date (optional)</span>
-            <input type="date" name="dueDate" [ngModel]="dueDateInput()" (ngModelChange)="dueDateInput.set($event)" />
-          </label>
-        </div>
-
-        @if (ownerCredit() > 0) {
-        <label class="checkbox-row">
-          <input
-            type="checkbox"
-            name="applyCredit"
-            [ngModel]="applyCredit()"
-            (ngModelChange)="applyCredit.set($event)"
-          />
-          <span>
-            Apply available credit ({{ formatKes(ownerCredit()) }}) — applying {{ formatKes(creditToApply()) }}
-          </span>
-        </label>
-        }
-
-        <label class="field">
-          <span>Note (optional)</span>
-          <input
-            type="text"
-            name="disbursementNote"
-            placeholder="Reason or reference"
-            [ngModel]="disbursementNote()"
-            (ngModelChange)="disbursementNote.set($event)"
-          />
-        </label>
-
-        <button class="btn btn-primary" type="submit">Record disbursement</button>
-      </form>
-
-      @if (disbursementError()) {
-      <p class="form-error" role="alert">{{ disbursementError() }}</p>
-      } @if (disbursementSuccess()) {
-      <p class="form-success" role="status">{{ disbursementSuccess() }}</p>
-      }
-    </section>
-
-    <section class="panel">
-      <div class="panel-heading">
-        <p class="eyebrow">Ledger</p>
-        <h2>Debts</h2>
-      </div>
-
+    <section aria-label="Debts list">
       @if (store.debtSummaries().length === 0) {
       <p class="empty-state">No debts recorded yet.</p>
       } @else {
-      <div class="list-stack">
+      <div class="debt-list">
         @for (item of store.debtSummaries(); track item.debt.id) {
-        <article class="list-row debt-card">
-          <div class="row-main">
-            <div>
-              <span class="member-name">{{ item.ownerName }}</span>
-              <span class="subline">
-                Disbursed {{ formatDateTime(item.debt.disbursedAt) }} @if (item.debt.dueDate) { · Due {{
-                formatDateOnly(item.debt.dueDate) }} }
-              </span>
+        <article class="debt-card" [class.is-paid]="item.outstandingMinor === 0">
+          <div
+            class="debt-card-main"
+            role="link"
+            tabindex="0"
+            [attr.aria-label]="item.ownerName + ' — ' + formatKes(item.outstandingMinor) + ' remaining'"
+            (click)="openDebt(item.debt.id)"
+            (keydown)="onDebtKeydown($event, item.debt.id)"
+          >
+            <div class="debt-card-top">
+              <span class="debt-owner">{{ item.ownerName }}</span>
+              <strong class="debt-remaining">{{ formatKes(item.outstandingMinor) }}</strong>
             </div>
-            <div class="debt-side">
-              <span class="outstanding">{{ formatKes(item.outstandingMinor) }}</span>
-              @if (item.outstandingMinor === 0) {
-              <span class="paid-tag">Paid</span>
-              } @else if (item.overdue) {
-              <span class="overdue-tag">Overdue</span>
-              }
-            </div>
-          </div>
-
-          <div class="debt-meta">
-            <span>Principal {{ formatKes(item.debt.principalMinor) }}</span>
-            <span>Paid {{ formatKes(item.paidMinor) }}</span>
-            @if (item.appliedCreditMinor > 0) {
-            <span>Credit applied {{ formatKes(item.appliedCreditMinor) }}</span>
-            }
+            <span class="debt-date">{{ formatShortDate(item.debt.disbursedAt) }}</span>
           </div>
 
           @if (item.outstandingMinor > 0) {
-          <div class="row-actions">
-            <button class="btn btn-small btn-secondary" type="button" (click)="selectDebtForPayment(item.debt.id)">
-              Pay this debt
-            </button>
-          </div>
-          } @if (item.debt.note) {
-          <p class="subline">{{ item.debt.note }}</p>
+          <button class="debt-pay-btn" type="button" (click)="openPayment(item.debt.id)">Pay</button>
+          } @else {
+          <span class="paid-badge">Paid</span>
           }
         </article>
         }
@@ -142,112 +46,9 @@
       }
     </section>
 
-    <section class="panel">
-      <div class="panel-heading">
-        <p class="eyebrow">Money in</p>
-        <h2>Record payment</h2>
-        <p class="muted">A different member can pay this debt, but the payment is credited to the debt owner.</p>
-      </div>
-
-      <form class="form-grid" (ngSubmit)="recordPayment()">
-        <label class="field">
-          <span>Debt</span>
-          <select name="debtId" [ngModel]="debtId()" (ngModelChange)="selectDebtForPayment($event)">
-            <option value="">Select debt</option>
-            @for (item of payableDebts(); track item.debt.id) {
-            <option [value]="item.debt.id">
-              {{ item.ownerName }} — {{ formatKes(item.outstandingMinor) }} outstanding
-            </option>
-            }
-          </select>
-        </label>
-
-        @if (selectedDebt(); as debt) {
-        <div class="owner-banner">
-          <span>Owner: <strong>{{ debt.ownerName }}</strong></span>
-          <span>Outstanding: <strong>{{ formatKes(debt.outstandingMinor) }}</strong></span>
-        </div>
-        }
-
-        <div class="amount-with-action">
-          <label class="field">
-            <span>Payment amount (KES)</span>
-            <input
-              type="number"
-              name="paymentAmount"
-              min="0.01"
-              step="0.01"
-              inputmode="decimal"
-              placeholder="Partial or full amount"
-              [ngModel]="paymentAmountInput()"
-              (ngModelChange)="paymentAmountInput.set($event)"
-            />
-          </label>
-          <button class="btn btn-small btn-secondary full-btn" type="button" (click)="fillFullAmount()">
-            Full amount
-          </button>
-        </div>
-
-        <div class="field-row">
-          <label class="field">
-            <span>Payer member (optional)</span>
-            <select name="payerMemberId" [ngModel]="payerMemberId()" (ngModelChange)="setPayerMember($event)">
-              <option value="">Someone else / type name</option>
-              @for (member of store.sortedMembers(); track member.id) {
-              <option [value]="member.id">{{ member.name }}</option>
-              }
-            </select>
-          </label>
-          <label class="field">
-            <span>Paid by (name)</span>
-            <input
-              type="text"
-              name="payerName"
-              placeholder="Person who made the payment"
-              [ngModel]="payerName()"
-              (ngModelChange)="payerName.set($event)"
-            />
-          </label>
-        </div>
-
-        <div class="field-row">
-          <label class="field">
-            <span>Date &amp; time</span>
-            <input
-              type="datetime-local"
-              name="paidAt"
-              [ngModel]="paidAtInput()"
-              (ngModelChange)="paidAtInput.set($event)"
-            />
-          </label>
-          <label class="field">
-            <span>Note (optional)</span>
-            <input
-              type="text"
-              name="paymentNote"
-              placeholder="e.g. M-Pesa ref"
-              [ngModel]="paymentNote()"
-              (ngModelChange)="paymentNote.set($event)"
-            />
-          </label>
-        </div>
-
-        <button class="btn btn-primary" type="submit">Record payment</button>
-      </form>
-
-      @if (paymentError()) {
-      <p class="form-error" role="alert">{{ paymentError() }}</p>
-      } @if (paymentSuccess()) {
-      <p class="form-success" role="status">{{ paymentSuccess() }}</p>
-      }
-    </section>
-
     @if (creditRows().length > 0) {
-    <section class="panel">
-      <div class="panel-heading">
-        <p class="eyebrow">Overpayments</p>
-        <h2>Member credits</h2>
-      </div>
+    <section class="panel credits-panel">
+      <p class="eyebrow">Member credits</p>
       <div class="list-stack">
         @for (row of creditRows(); track row.member.id) {
         <div class="list-row simple-row">
@@ -258,37 +59,105 @@
       </div>
     </section>
     }
-
-    <section class="panel">
-      <div class="panel-heading">
-        <p class="eyebrow">Audit trail</p>
-        <h2>Recent payments</h2>
-      </div>
-      @if (recentPayments().length === 0) {
-      <p class="empty-state">No debt payments recorded yet.</p>
-      } @else {
-      <div class="list-stack">
-        @for (row of recentPayments(); track row.payment.id) {
-        <article class="list-row payment-card">
-          <div class="row-main">
-            <div>
-              <span class="member-name">{{ row.payment.payerName }} paid for {{ row.ownerName }}</span>
-              <span class="subline">{{ formatDateTime(row.payment.paidAt) }}</span>
-            </div>
-            <strong>{{ formatKes(row.payment.amountMinor) }}</strong>
-          </div>
-          @if (row.payment.creditMinor > 0) {
-          <p class="subline">
-            {{ formatKes(row.payment.appliedMinor) }} applied · {{ formatKes(row.payment.creditMinor) }} credited to {{
-            row.ownerName }}
-          </p>
-          } @if (row.payment.note) {
-          <p class="subline">{{ row.payment.note }}</p>
-          }
-        </article>
-        }
-      </div>
-      }
-    </section>
   </div>
 </ion-content>
+
+<ion-modal class="debt-modal" [isOpen]="formOpen()" (didDismiss)="onModalDismiss()">
+  <ng-template>
+    <ion-header>
+      <ion-toolbar>
+        <ion-title>Record disbursement</ion-title>
+        <ion-buttons slot="end">
+          <ion-button (click)="closeForm()">Close</ion-button>
+        </ion-buttons>
+      </ion-toolbar>
+    </ion-header>
+    <ion-content class="ion-padding">
+      <div class="modal-wrap">
+        <form class="form-grid" (ngSubmit)="recordDisbursement()">
+          <label class="field">
+            <span>Debt owner</span>
+            <select name="ownerMemberId" [ngModel]="ownerMemberId()" (ngModelChange)="ownerMemberId.set($event)">
+              <option value="">Select member</option>
+              @for (member of store.activeMembers(); track member.id) {
+              <option [value]="member.id">{{ member.name }}</option>
+              }
+            </select>
+          </label>
+
+          <label class="field">
+            <span>Principal (KES)</span>
+            <input
+              type="number"
+              name="principal"
+              min="1"
+              step="1"
+              inputmode="decimal"
+              placeholder="e.g. 500"
+              [ngModel]="principalInput()"
+              (ngModelChange)="principalInput.set($event)"
+            />
+          </label>
+
+          @if (principalMinor()) {
+          <div class="preview-box">
+            <div class="preview-row">
+              <span>Fixed interest ({{ interestPercent() }}%)</span>
+              <strong>{{ formatKes(fixedInterestMinor()) }}</strong>
+            </div>
+            <div class="preview-row">
+              <span>Total owed</span>
+              <strong>{{ formatKes(totalOwedMinor()) }}</strong>
+            </div>
+          </div>
+          }
+
+          <div class="field-row">
+            <label class="field">
+              <span>Date &amp; time</span>
+              <input
+                type="datetime-local"
+                name="disbursedAt"
+                [ngModel]="disbursedAtInput()"
+                (ngModelChange)="disbursedAtInput.set($event)"
+              />
+            </label>
+            <label class="field">
+              <span>Due date (optional)</span>
+              <input type="date" name="dueDate" [ngModel]="dueDateInput()" (ngModelChange)="dueDateInput.set($event)" />
+            </label>
+          </div>
+
+          @if (ownerCredit() > 0) {
+          <label class="checkbox-row">
+            <input
+              type="checkbox"
+              name="applyCredit"
+              [ngModel]="applyCredit()"
+              (ngModelChange)="applyCredit.set($event)"
+            />
+            <span>Apply credit ({{ formatKes(creditToApply()) }} of {{ formatKes(ownerCredit()) }})</span>
+          </label>
+          }
+
+          <label class="field">
+            <span>Note (optional)</span>
+            <input
+              type="text"
+              name="disbursementNote"
+              placeholder="Reason or reference"
+              [ngModel]="disbursementNote()"
+              (ngModelChange)="disbursementNote.set($event)"
+            />
+          </label>
+
+          @if (error()) {
+          <p class="form-error" role="alert">{{ error() }}</p>
+          }
+
+          <button class="btn btn-primary" type="submit">Record disbursement</button>
+        </form>
+      </div>
+    </ion-content>
+  </ng-template>
+</ion-modal>
