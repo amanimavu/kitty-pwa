@@ -17,6 +17,7 @@
     "test:unit": "ng test --no-watch",
     "test:unit:watch": "ng test --watch",
     "test:e2e": "playwright test",
+    "deploy:cloudflare": "npm run build && npx wrangler pages deploy www --project-name kitty-pwa",
     "ionic:build": "npm run build",
     "ionic:serve": "npm run start -- --open"
   },
