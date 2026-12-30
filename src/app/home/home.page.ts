@@ -52,10 +52,6 @@ export class HomePage {
     this.selectedMonth.update((month) => addMonths(month, delta));
   }
 
-  goToCurrentMonth(): void {
-    this.selectedMonth.set(currentMonthKey());
-  }
-
   statusHint(status: string, creditedMinor: number, minimumMinor: number): string {
     if (status === 'paid') return 'Minimum met';
     if (status === 'partial') return `${formatKes(creditedMinor)} of ${formatKes(minimumMinor)}`;
