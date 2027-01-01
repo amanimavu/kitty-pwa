@@ -46,6 +46,11 @@
   --kitty-blue: #7d9ce8;
 }
 
+html,
+body {
+  overscroll-behavior-x: none;
+}
+
 body {
   background: var(--kitty-bg);
   color: var(--kitty-text);
@@ -54,6 +59,7 @@ body {
 ion-content {
   --background: var(--kitty-bg);
   --color: var(--kitty-text);
+  overscroll-behavior-x: none;
 }
 
 ion-header ion-toolbar {

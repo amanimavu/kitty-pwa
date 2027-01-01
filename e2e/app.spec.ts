@@ -18,6 +18,54 @@ test('shows the landing screen and bottom tabs', async ({ page }) => {
   await expect(page.locator('ion-tab-button[tab="more"]')).toBeVisible();
 });
 
+test('swipes between bottom navigation tabs', async ({ page }) => {
+  await page.goto('/');
+  await expect(page).toHaveURL(/\/tabs\/home$/);
+  await expect(page.locator('#app-splash')).toHaveCount(0);
+  await expect(page.getByText('Kitty balance')).toBeVisible();
+
+  const viewport = page.viewportSize();
+  const width = viewport?.width ?? 412;
+  const height = viewport?.height ?? 839;
+  const y = Math.round(height * 0.5);
+  const leftX = Math.round(width * 0.25);
+  const rightX = Math.round(width * 0.75);
+
+  const client = await page.context().newCDPSession(page);
+  const swipe = async (fromX: number, toX: number) => {
+    await client.send('Input.dispatchTouchEvent', {
+      type: 'touchStart',
+      touchPoints: [{ x: fromX, y }],
+    });
+    await client.send('Input.dispatchTouchEvent', {
+      type: 'touchMove',
+      touchPoints: [{ x: (fromX + toX) / 2, y }],
+    });
+    await client.send('Input.dispatchTouchEvent', {
+      type: 'touchMove',
+      touchPoints: [{ x: toX, y }],
+    });
+    await client.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+  };
+
+  await swipe(leftX, rightX);
+  await expect(page).toHaveURL(/\/tabs\/home$/);
+
+  await swipe(rightX, leftX);
+  await expect(page).toHaveURL(/\/tabs\/members$/);
+
+  await swipe(rightX, leftX);
+  await expect(page).toHaveURL(/\/tabs\/contributions$/);
+
+  await swipe(leftX, rightX);
+  await expect(page).toHaveURL(/\/tabs\/members$/);
+
+  await swipe(leftX, rightX);
+  await expect(page).toHaveURL(/\/tabs\/home$/);
+
+  await client.detach();
+});
+
 test('records members, partial contributions, debt, cross-member payment, and persists in IndexedDB', async ({
   page,
 }) => {
