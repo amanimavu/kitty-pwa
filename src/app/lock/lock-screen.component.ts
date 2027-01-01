@@ -1,16 +1,16 @@
-import type { ElementRef } from '@angular/core';
 import { afterNextRender, Component, inject, signal, viewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 
 import { AppLockService } from '../core/app-lock.service';
 import { isValidPin } from '../core/pin';
 import { errorMessage } from '../core/utils';
+import { OtpPinInputComponent } from '../shared/otp-pin-input/otp-pin-input.component';
 
 @Component({
   selector: 'app-lock-screen',
   templateUrl: './lock-screen.component.html',
   styleUrls: ['./lock-screen.component.scss'],
-  imports: [FormsModule],
+  imports: [FormsModule, OtpPinInputComponent],
 })
 export class LockScreenComponent {
   readonly auth = inject(AppLockService);
@@ -18,17 +18,14 @@ export class LockScreenComponent {
   readonly error = signal<string | null>(null);
   readonly busy = signal(false);
 
-  private readonly pinInput = viewChild<ElementRef<HTMLInputElement>>('pinInput');
+  private readonly pinInput = viewChild<OtpPinInputComponent>('pinInput');
 
   constructor() {
-    afterNextRender(() => this.pinInput()?.nativeElement.focus());
+    afterNextRender(() => this.pinInput()?.focus());
   }
 
-  onPinInput(event: Event): void {
-    const input = event.target as HTMLInputElement;
-    const digits = input.value.replace(/\D/g, '').slice(0, 6);
-    input.value = digits;
-    this.pin.set(digits);
+  onPinInput(pin: string): void {
+    this.pin.set(pin);
     this.error.set(null);
   }
 

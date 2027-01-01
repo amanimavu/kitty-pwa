@@ -44,32 +44,26 @@
 
       @if (!auth.enabled()) {
       <form class="form-grid lock-form" (ngSubmit)="enableAppLock()">
-        <label class="field">
-          <span>New PIN (4–6 digits)</span>
-          <input
-            type="password"
-            name="setupPin"
-            inputmode="numeric"
-            pattern="[0-9]*"
-            maxlength="6"
-            autocomplete="new-password"
-            [ngModel]="setupPinInput()"
-            (ngModelChange)="onPinChange(setupPinInput, $event)"
+        <div class="field">
+          <label for="setupPin">New PIN (6 digits)</label>
+          <app-otp-pin-input
+            inputId="setupPin"
+            inputName="setupPin"
+            ariaLabel="New 6-digit PIN"
+            [value]="setupPinInput()"
+            (valueChange)="onPinChange(setupPinInput, $event)"
           />
-        </label>
-        <label class="field">
-          <span>Confirm PIN</span>
-          <input
-            type="password"
-            name="setupPinConfirm"
-            inputmode="numeric"
-            pattern="[0-9]*"
-            maxlength="6"
-            autocomplete="new-password"
-            [ngModel]="setupPinConfirmInput()"
-            (ngModelChange)="onPinChange(setupPinConfirmInput, $event)"
+        </div>
+        <div class="field">
+          <label for="setupPinConfirm">Confirm PIN</label>
+          <app-otp-pin-input
+            inputId="setupPinConfirm"
+            inputName="setupPinConfirm"
+            ariaLabel="Confirm new 6-digit PIN"
+            [value]="setupPinConfirmInput()"
+            (valueChange)="onPinChange(setupPinConfirmInput, $event)"
           />
-        </label>
+        </div>
         @if (auth.biometricAvailable()) {
         <label class="check-field">
           <input
@@ -96,36 +90,34 @@
         <h3>Biometric unlock</h3>
         @if (auth.biometricsEnabled()) {
         <p class="muted">Fingerprint or face unlock is enabled on this device.</p>
-        <form class="inline-form" (ngSubmit)="disableBiometrics()">
-          <input
-            type="password"
-            name="biometricPinDisable"
-            aria-label="Current PIN to disable biometric unlock"
-            placeholder="Current PIN"
-            inputmode="numeric"
-            pattern="[0-9]*"
-            maxlength="6"
-            autocomplete="current-password"
-            [ngModel]="biometricPinInput()"
-            (ngModelChange)="onPinChange(biometricPinInput, $event)"
-          />
+        <form class="form-grid" (ngSubmit)="disableBiometrics()">
+          <div class="field">
+            <label for="biometricPinDisable">Current PIN</label>
+            <app-otp-pin-input
+              inputId="biometricPinDisable"
+              inputName="biometricPinDisable"
+              ariaLabel="Current PIN to disable biometric unlock"
+              autocomplete="current-password"
+              [value]="biometricPinInput()"
+              (valueChange)="onPinChange(biometricPinInput, $event)"
+            />
+          </div>
           <button class="btn btn-secondary" type="submit" [disabled]="busy()">Disable</button>
         </form>
         } @else if (auth.biometricAvailable()) {
         <p class="muted">Use this device's fingerprint, face, or screen lock instead of typing your PIN.</p>
-        <form class="inline-form" (ngSubmit)="enableBiometrics()">
-          <input
-            type="password"
-            name="biometricPinEnable"
-            aria-label="Current PIN to enable biometric unlock"
-            placeholder="Current PIN"
-            inputmode="numeric"
-            pattern="[0-9]*"
-            maxlength="6"
-            autocomplete="current-password"
-            [ngModel]="biometricPinInput()"
-            (ngModelChange)="onPinChange(biometricPinInput, $event)"
-          />
+        <form class="form-grid" (ngSubmit)="enableBiometrics()">
+          <div class="field">
+            <label for="biometricPinEnable">Current PIN</label>
+            <app-otp-pin-input
+              inputId="biometricPinEnable"
+              inputName="biometricPinEnable"
+              ariaLabel="Current PIN to enable biometric unlock"
+              autocomplete="current-password"
+              [value]="biometricPinInput()"
+              (valueChange)="onPinChange(biometricPinInput, $event)"
+            />
+          </div>
           <button class="btn btn-primary" type="submit" [disabled]="busy()">Enable</button>
         </form>
         } @else {
@@ -136,46 +128,36 @@
       <div class="lock-group">
         <h3>Change PIN</h3>
         <form class="form-grid" (ngSubmit)="changePin()">
-          <label class="field">
-            <span>Current PIN</span>
-            <input
-              type="password"
-              name="currentPin"
-              inputmode="numeric"
-              pattern="[0-9]*"
-              maxlength="6"
+          <div class="field">
+            <label for="currentPin">Current PIN</label>
+            <app-otp-pin-input
+              inputId="currentPin"
+              inputName="currentPin"
+              ariaLabel="Current PIN"
               autocomplete="current-password"
-              [ngModel]="currentPinInput()"
-              (ngModelChange)="onPinChange(currentPinInput, $event)"
+              [value]="currentPinInput()"
+              (valueChange)="onPinChange(currentPinInput, $event)"
             />
-          </label>
-          <div class="field-row">
-            <label class="field">
-              <span>New PIN</span>
-              <input
-                type="password"
-                name="newPin"
-                inputmode="numeric"
-                pattern="[0-9]*"
-                maxlength="6"
-                autocomplete="new-password"
-                [ngModel]="newPinInput()"
-                (ngModelChange)="onPinChange(newPinInput, $event)"
-              />
-            </label>
-            <label class="field">
-              <span>Confirm new PIN</span>
-              <input
-                type="password"
-                name="newPinConfirm"
-                inputmode="numeric"
-                pattern="[0-9]*"
-                maxlength="6"
-                autocomplete="new-password"
-                [ngModel]="newPinConfirmInput()"
-                (ngModelChange)="onPinChange(newPinConfirmInput, $event)"
-              />
-            </label>
+          </div>
+          <div class="field">
+            <label for="newPin">New PIN (6 digits)</label>
+            <app-otp-pin-input
+              inputId="newPin"
+              inputName="newPin"
+              ariaLabel="New 6-digit PIN"
+              [value]="newPinInput()"
+              (valueChange)="onPinChange(newPinInput, $event)"
+            />
+          </div>
+          <div class="field">
+            <label for="newPinConfirm">Confirm new PIN</label>
+            <app-otp-pin-input
+              inputId="newPinConfirm"
+              inputName="newPinConfirm"
+              ariaLabel="Confirm new 6-digit PIN"
+              [value]="newPinConfirmInput()"
+              (valueChange)="onPinChange(newPinConfirmInput, $event)"
+            />
           </div>
           <button class="btn btn-primary" type="submit" [disabled]="busy()">Change PIN</button>
         </form>
@@ -183,19 +165,18 @@
 
       <div class="lock-group">
         <h3>Turn off app lock</h3>
-        <form class="inline-form" (ngSubmit)="disableAppLock()">
-          <input
-            type="password"
-            name="disablePin"
-            aria-label="Current PIN to turn off app lock"
-            placeholder="Current PIN"
-            inputmode="numeric"
-            pattern="[0-9]*"
-            maxlength="6"
-            autocomplete="current-password"
-            [ngModel]="disablePinInput()"
-            (ngModelChange)="onPinChange(disablePinInput, $event)"
-          />
+        <form class="form-grid" (ngSubmit)="disableAppLock()">
+          <div class="field">
+            <label for="disablePin">Current PIN</label>
+            <app-otp-pin-input
+              inputId="disablePin"
+              inputName="disablePin"
+              ariaLabel="Current PIN to turn off app lock"
+              autocomplete="current-password"
+              [value]="disablePinInput()"
+              (valueChange)="onPinChange(disablePinInput, $event)"
+            />
+          </div>
           <button class="btn btn-secondary" type="submit" [disabled]="busy()">Turn off</button>
         </form>
       </div>

@@ -86,8 +86,11 @@ test('sets up PIN and biometric app lock and unlocks with biometrics or PIN', as
 
   const panel = page.locator('section[aria-label="App lock"]');
   await expect(panel.getByRole('heading', { name: 'App lock' })).toBeVisible();
-  await panel.locator('input[name="setupPin"]').fill('1234');
-  await panel.locator('input[name="setupPinConfirm"]').fill('1234');
+  const setupPinBoxes = panel.locator('app-otp-pin-input:has(input[name="setupPin"]) .otp-box');
+  await expect(setupPinBoxes).toHaveCount(6);
+  await panel.locator('input[name="setupPin"]').fill('123456');
+  await expect(panel.locator('app-otp-pin-input:has(input[name="setupPin"]) .otp-dot')).toHaveCount(6);
+  await panel.locator('input[name="setupPinConfirm"]').fill('123456');
   const biometricCheckbox = panel.locator('input[name="setupBiometrics"]');
   await expect(biometricCheckbox).toBeVisible();
   await biometricCheckbox.check();
@@ -101,8 +104,9 @@ test('sets up PIN and biometric app lock and unlocks with biometrics or PIN', as
   const lockScreen = page.locator('app-lock-screen .lock-screen');
   await expect(lockScreen).toBeVisible();
   await expect(lockScreen.getByRole('heading', { name: 'App locked' })).toBeVisible();
+  await expect(lockScreen.locator('.otp-box')).toHaveCount(6);
 
-  await lockScreen.locator('input[name="pin"]').fill('0000');
+  await lockScreen.locator('input[name="pin"]').fill('000000');
   await lockScreen.getByRole('button', { name: 'Unlock with PIN' }).click();
   await expect(lockScreen).toContainText('Incorrect PIN');
   await expect(lockScreen).toBeVisible();
@@ -112,11 +116,26 @@ test('sets up PIN and biometric app lock and unlocks with biometrics or PIN', as
 
   await panel.getByRole('button', { name: 'Lock now' }).click();
   await expect(lockScreen).toBeVisible();
-  await lockScreen.locator('input[name="pin"]').fill('1234');
+  await lockScreen.locator('input[name="pin"]').fill('123456');
   await lockScreen.getByRole('button', { name: 'Unlock with PIN' }).click();
   await expect(lockScreen).toHaveCount(0);
 
-  await panel.locator('input[name="disablePin"]').fill('1234');
+  await expect(panel.locator('app-otp-pin-input:has(input[name="currentPin"]) .otp-box')).toHaveCount(6);
+  await expect(panel.locator('app-otp-pin-input:has(input[name="newPin"]) .otp-box')).toHaveCount(6);
+  await expect(panel.locator('app-otp-pin-input:has(input[name="disablePin"]) .otp-box')).toHaveCount(6);
+  await panel.locator('input[name="currentPin"]').fill('123456');
+  await panel.locator('input[name="newPin"]').fill('654321');
+  await panel.locator('input[name="newPinConfirm"]').fill('654321');
+  await panel.getByRole('button', { name: 'Change PIN' }).click();
+  await expect(page.getByText('PIN changed.')).toBeVisible();
+
+  await panel.getByRole('button', { name: 'Lock now' }).click();
+  await expect(lockScreen).toBeVisible();
+  await lockScreen.locator('input[name="pin"]').fill('654321');
+  await lockScreen.getByRole('button', { name: 'Unlock with PIN' }).click();
+  await expect(lockScreen).toHaveCount(0);
+
+  await panel.locator('input[name="disablePin"]').fill('654321');
   await panel.getByRole('button', { name: 'Turn off' }).click();
   await expect(page.getByText('App lock turned off.')).toBeVisible();
   await expect(panel.locator('.stat-row').filter({ hasText: 'App lock' })).toContainText('Off');

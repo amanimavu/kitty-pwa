@@ -1,0 +1,35 @@
+<div class="otp-wrap" [class.is-focused]="focused()" [class.is-disabled]="disabled()">
+  <div class="otp-boxes" aria-hidden="true">
+    @for (index of boxes; track index) {
+      <span
+        class="otp-box"
+        [class.is-filled]="index < digits().length"
+        [class.is-active]="focused() && index === activeIndex()"
+      >
+        @if (index < digits().length) {
+          <span class="otp-dot"></span>
+        } @else if (focused() && index === digits().length) {
+          <span class="otp-caret"></span>
+        }
+      </span>
+    }
+  </div>
+  <input
+    #otpInput
+    class="otp-input"
+    type="password"
+    [id]="inputId()"
+    [name]="inputName()"
+    [attr.aria-label]="ariaLabel()"
+    inputmode="numeric"
+    pattern="[0-9]*"
+    maxlength="6"
+    [autocomplete]="autocomplete()"
+    [disabled]="disabled()"
+    [value]="digits()"
+    (input)="onInput($event)"
+    (click)="onInputClick($event)"
+    (focus)="focused.set(true)"
+    (blur)="focused.set(false)"
+  />
+</div>

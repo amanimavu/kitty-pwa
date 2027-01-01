@@ -6,8 +6,9 @@ import { AppLockService } from '../core/app-lock.service';
 import { clearFlash, showFlash } from '../core/flash';
 import { KittyStoreService } from '../core/kitty-store.service';
 import type { ImportPreview } from '../core/models';
-import { isValidPin, PIN_RULE_MESSAGE } from '../core/pin';
+import { isValidNewPin, isValidPin, NEW_PIN_RULE_MESSAGE } from '../core/pin';
 import { errorMessage, formatKes, formatMinorAsInput, parseKesToMinor, todayDateKey } from '../core/utils';
+import { OtpPinInputComponent } from '../shared/otp-pin-input/otp-pin-input.component';
 
 function parseIntegerInput(value: string | number | null | undefined): number | null {
   const text = String(value ?? '').trim();
@@ -20,7 +21,7 @@ function parseIntegerInput(value: string | number | null | undefined): number | 
   selector: 'app-more',
   templateUrl: 'more.page.html',
   styleUrls: ['more.page.scss'],
-  imports: [IonHeader, IonToolbar, IonTitle, IonContent, FormsModule],
+  imports: [IonHeader, IonToolbar, IonTitle, IonContent, FormsModule, OtpPinInputComponent],
 })
 export class MorePage {
   readonly store = inject(KittyStoreService);
@@ -170,7 +171,7 @@ export class MorePage {
   }
 
   private validateNewPin(pin: string, confirm: string): string | null {
-    if (!isValidPin(pin)) return PIN_RULE_MESSAGE;
+    if (!isValidNewPin(pin)) return NEW_PIN_RULE_MESSAGE;
     if (pin !== confirm) return 'PINs do not match.';
     return null;
   }

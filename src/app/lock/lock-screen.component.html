@@ -6,21 +6,19 @@
     <p class="muted">Unlock to see your family kitty.</p>
 
     <form class="lock-form" (ngSubmit)="submitPin()">
-      <label class="field">
-        <span>PIN</span>
-        <input
+      <div class="field">
+        <label for="lockPin">PIN</label>
+        <app-otp-pin-input
           #pinInput
-          type="password"
-          name="pin"
-          inputmode="numeric"
-          pattern="[0-9]*"
-          maxlength="6"
+          inputId="lockPin"
+          inputName="pin"
+          ariaLabel="PIN"
           autocomplete="current-password"
           [value]="pin()"
           [disabled]="busy()"
-          (input)="onPinInput($event)"
+          (valueChange)="onPinInput($event)"
         />
-      </label>
+      </div>
 
       @if (error()) {
         <p class="form-error" role="alert">{{ error() }}</p>

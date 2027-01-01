@@ -2,11 +2,17 @@ import { base64UrlToBytes, bytesToBase64Url, randomBytes, utf8Bytes, type Bytes 
 
 export const PIN_MIN_LENGTH = 4;
 export const PIN_MAX_LENGTH = 6;
+export const NEW_PIN_LENGTH = 6;
 export const PIN_PBKDF2_ITERATIONS = 150_000;
 export const PIN_RULE_MESSAGE = 'PIN must be 4 to 6 digits.';
+export const NEW_PIN_RULE_MESSAGE = 'New PIN must be 6 digits.';
 
 export function isValidPin(pin: string): boolean {
   return /^\d{4,6}$/.test(pin);
+}
+
+export function isValidNewPin(pin: string): boolean {
+  return /^\d{6}$/.test(pin);
 }
 
 async function derivePinHash(pin: string, salt: Bytes, iterations: number): Promise<Bytes> {

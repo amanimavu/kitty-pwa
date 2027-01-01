@@ -3,7 +3,7 @@ import { computed, Injectable, signal } from '@angular/core';
 import { bytesToBase64Url, randomBytes } from './bytes';
 import { KittyDatabase } from './database';
 import type { AuthConfig, BiometricCredential } from './models';
-import { hashPin, isValidPin, PIN_RULE_MESSAGE, verifyPinHash } from './pin';
+import { hashPin, isValidNewPin, isValidPin, NEW_PIN_RULE_MESSAGE, verifyPinHash } from './pin';
 import { nowIso } from './utils';
 import {
   buildAssertionRequestOptions,
@@ -76,7 +76,7 @@ export class AppLockService {
   }
 
   async enablePin(pin: string): Promise<void> {
-    if (!isValidPin(pin)) throw new Error(PIN_RULE_MESSAGE);
+    if (!isValidNewPin(pin)) throw new Error(NEW_PIN_RULE_MESSAGE);
     const hashed = await hashPin(pin);
     const config: AuthConfig = {
       id: 'auth',
@@ -135,7 +135,7 @@ export class AppLockService {
   async changePin(currentPin: string, newPin: string): Promise<void> {
     const config = this.config();
     if (!config?.enabled) throw new Error('App lock is not enabled.');
-    if (!isValidPin(newPin)) throw new Error(PIN_RULE_MESSAGE);
+    if (!isValidNewPin(newPin)) throw new Error(NEW_PIN_RULE_MESSAGE);
     await this.requirePin(currentPin, 'Current PIN is incorrect.');
     const hashed = await hashPin(newPin);
     const updated: AuthConfig = {
