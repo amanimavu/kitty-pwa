@@ -2,6 +2,7 @@ import Dexie, { type Table } from 'dexie';
 
 import type {
   AppSettings,
+  AuthConfig,
   Contribution,
   ContributionAllocation,
   CreditLedgerEntry,
@@ -18,6 +19,7 @@ export class KittyDatabase extends Dexie {
   payments!: Table<DebtPayment, string>;
   credits!: Table<CreditLedgerEntry, string>;
   settings!: Table<AppSettings, string>;
+  auth!: Table<AuthConfig, string>;
 
   constructor(name = 'kitty-pwa') {
     super(name);
@@ -29,6 +31,16 @@ export class KittyDatabase extends Dexie {
       payments: 'id, debtId, ownerMemberId, payerMemberId, paidAt',
       credits: 'id, memberId, sourcePaymentId, appliedDebtId',
       settings: 'id',
+    });
+    this.version(2).stores({
+      members: 'id, name, active',
+      contributions: 'id, memberId, receivedAt',
+      allocations: 'id, contributionId, memberId, month',
+      debts: 'id, ownerMemberId, dueDate',
+      payments: 'id, debtId, ownerMemberId, payerMemberId, paidAt',
+      credits: 'id, memberId, sourcePaymentId, appliedDebtId',
+      settings: 'id',
+      auth: 'id',
     });
   }
 }

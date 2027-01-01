@@ -68,6 +68,24 @@ export interface AppSettings {
   schemaVersion: number;
 }
 
+export interface BiometricCredential {
+  credentialId: string;
+  publicKey: JsonWebKey;
+  algorithm: number;
+  transports?: AuthenticatorTransport[];
+  signCount: number;
+  createdAt: string;
+}
+
+export interface AuthConfig {
+  id: 'auth';
+  enabled: boolean;
+  pinSalt: string;
+  pinHash: string;
+  pinIterations: number;
+  biometric?: BiometricCredential;
+}
+
 export interface MonthlyMemberStatus {
   member: Member;
   month: string;

@@ -66,6 +66,64 @@ test('swipes between bottom navigation tabs', async ({ page }) => {
   await client.detach();
 });
 
+test('sets up PIN and biometric app lock and unlocks with biometrics or PIN', async ({ page }) => {
+  const client = await page.context().newCDPSession(page);
+  await client.send('WebAuthn.enable');
+  await client.send('WebAuthn.addVirtualAuthenticator', {
+    options: {
+      protocol: 'ctap2',
+      transport: 'internal',
+      hasResidentKey: true,
+      hasUserVerification: true,
+      isUserVerified: true,
+      automaticPresenceSimulation: true,
+    },
+  });
+
+  await page.goto('/');
+  await expect(page.locator('#app-splash')).toHaveCount(0);
+  await page.locator('ion-tab-button[tab="more"]').click();
+
+  const panel = page.locator('section[aria-label="App lock"]');
+  await expect(panel.getByRole('heading', { name: 'App lock' })).toBeVisible();
+  await panel.locator('input[name="setupPin"]').fill('1234');
+  await panel.locator('input[name="setupPinConfirm"]').fill('1234');
+  const biometricCheckbox = panel.locator('input[name="setupBiometrics"]');
+  await expect(biometricCheckbox).toBeVisible();
+  await biometricCheckbox.check();
+  await panel.getByRole('button', { name: 'Enable app lock' }).click();
+  await expect(page.getByText('App lock and biometric unlock enabled.')).toBeVisible();
+  await expect(panel.locator('.stat-row').filter({ hasText: 'Biometric unlock' })).toContainText('On');
+
+  await page.reload();
+  await expect(page).toHaveURL(/\/tabs\/more$/);
+  await expect(page.locator('#app-splash')).toHaveCount(0);
+  const lockScreen = page.locator('app-lock-screen .lock-screen');
+  await expect(lockScreen).toBeVisible();
+  await expect(lockScreen.getByRole('heading', { name: 'App locked' })).toBeVisible();
+
+  await lockScreen.locator('input[name="pin"]').fill('0000');
+  await lockScreen.getByRole('button', { name: 'Unlock with PIN' }).click();
+  await expect(lockScreen).toContainText('Incorrect PIN');
+  await expect(lockScreen).toBeVisible();
+
+  await lockScreen.getByRole('button', { name: 'Use biometrics' }).click();
+  await expect(lockScreen).toHaveCount(0);
+
+  await panel.getByRole('button', { name: 'Lock now' }).click();
+  await expect(lockScreen).toBeVisible();
+  await lockScreen.locator('input[name="pin"]').fill('1234');
+  await lockScreen.getByRole('button', { name: 'Unlock with PIN' }).click();
+  await expect(lockScreen).toHaveCount(0);
+
+  await panel.locator('input[name="disablePin"]').fill('1234');
+  await panel.getByRole('button', { name: 'Turn off' }).click();
+  await expect(page.getByText('App lock turned off.')).toBeVisible();
+  await expect(panel.locator('.stat-row').filter({ hasText: 'App lock' })).toContainText('Off');
+
+  await client.detach();
+});
+
 test('records members, partial contributions, debt, cross-member payment, and persists in IndexedDB', async ({
   page,
 }) => {
