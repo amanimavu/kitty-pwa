@@ -1,4 +1,4 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, effect, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { IonButton, IonButtons, IonContent, IonHeader, IonModal, IonTitle, IonToolbar } from '@ionic/angular';
 
@@ -41,9 +41,13 @@ export class ContributionsPage {
   readonly notice = signal<string | null>(null);
 
   readonly selectedMonthLabel = computed(() => formatMonthLabel(this.selectedMonth()));
+  readonly earliestSelectableMonth = computed(() => this.store.earliestSelectableMonth());
+  readonly earliestSelectableYear = computed(() => Number(this.earliestSelectableMonth().slice(0, 4)));
+  readonly canGoPreviousYear = computed(() => this.selectedYear() > this.earliestSelectableYear());
 
   readonly monthTiles = computed(() => {
     const year = this.selectedYear();
+    const earliestMonth = this.earliestSelectableMonth();
     const activeMemberIds = new Set(this.store.activeMembers().map((member) => member.id));
     const minimumMinor = this.store.settings().monthlyMinimumMinor;
     const totals = new Map<string, number>();
@@ -58,6 +62,7 @@ export class ContributionsPage {
     return MONTH_LABELS.map((label, index) => {
       const month = `${year}-${String(index + 1).padStart(2, '0')}`;
       const totalMinor = totals.get(month) ?? 0;
+      const disabled = month < earliestMonth;
       const status =
         activeMemberIds.size === 0 || totalMinor === 0 ? 'unpaid' : totalMinor >= expectedMinor ? 'paid' : 'partial';
       return {
@@ -65,11 +70,27 @@ export class ContributionsPage {
         label,
         status,
         selected: month === this.selectedMonth(),
+        disabled,
       };
     });
   });
 
   readonly statuses = computed(() => this.store.monthlyStatuses(this.selectedMonth()));
+
+  constructor() {
+    effect(() => {
+      const earliest = this.earliestSelectableMonth();
+      const earliestYear = this.earliestSelectableYear();
+      if (this.selectedYear() < earliestYear) {
+        this.selectedYear.set(earliestYear);
+        const candidate = `${earliestYear}-${this.selectedMonth().slice(5)}`;
+        this.selectedMonth.set(candidate < earliest ? earliest : candidate);
+      } else if (this.selectedMonth() < earliest) {
+        this.selectedMonth.set(earliest);
+        this.selectedYear.set(earliestYear);
+      }
+    });
+  }
 
   readonly amountMinor = computed(() => parseKesToMinor(this.amountInput()));
   readonly preview = computed(() => {
@@ -84,13 +105,17 @@ export class ContributionsPage {
   readonly formatMonthShort = formatMonthShort;
 
   shiftYear(delta: number): void {
+    if (delta < 0 && !this.canGoPreviousYear()) return;
     const nextYear = this.selectedYear() + delta;
     this.selectedYear.set(nextYear);
     const monthPart = this.selectedMonth().slice(5);
-    this.selectedMonth.set(`${nextYear}-${monthPart}`);
+    const candidate = `${nextYear}-${monthPart}`;
+    const earliest = this.earliestSelectableMonth();
+    this.selectedMonth.set(candidate < earliest ? earliest : candidate);
   }
 
   selectMonth(month: string): void {
+    if (month < this.earliestSelectableMonth()) return;
     this.selectedMonth.set(month);
   }
 

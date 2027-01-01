@@ -163,6 +163,35 @@ describe('KittyStoreService', () => {
     expect(debt.totalOwedMinor).toBe(55_000);
   });
 
+  it('enforces the earliest selectable month for targets and existing history', async () => {
+    const john = await store.addMember('John');
+    await expect(
+      store.recordContribution({
+        memberId: john.id,
+        amountMinor: 30_000,
+        receivedAt: '2026-01-05T10:00:00.000Z',
+        targetMonth: '2025-12',
+      }),
+    ).rejects.toThrow('Target month cannot be earlier');
+    expect(store.previewContribution(john.id, 30_000, '2025-12')).toEqual([]);
+
+    await store.recordContribution({
+      memberId: john.id,
+      amountMinor: 30_000,
+      receivedAt: '2026-01-05T10:00:00.000Z',
+    });
+    await store.setStartMonth('2026-04');
+
+    expect(store.earliestSelectableMonth()).toBe('2026-01');
+    await store.recordContribution({
+      memberId: john.id,
+      amountMinor: 30_000,
+      receivedAt: '2026-01-06T10:00:00.000Z',
+      targetMonth: '2026-01',
+    });
+    expect(store.existingAllocationsByMonth(john.id)['2026-01']).toBe(60_000);
+  });
+
   it('exports and restores a backup', async () => {
     const john = await store.addMember('John');
     await store.recordContribution({

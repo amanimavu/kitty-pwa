@@ -310,6 +310,16 @@ h2 {
   outline-offset: 2px;
 }
 
+.year-btn:disabled,
+.month-tile:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.month-tile:disabled .month-mark {
+  background: transparent;
+}
+
 .year-label {
   font-size: 18px;
   font-weight: 700;

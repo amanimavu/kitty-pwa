@@ -1,4 +1,4 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, effect, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { IonContent, IonHeader, IonTitle, IonToolbar } from '@ionic/angular';
 
@@ -16,6 +16,8 @@ export class HomePage {
 
   readonly selectedMonth = signal(currentMonthKey());
   readonly metricIndex = signal(0);
+  readonly earliestSelectableMonth = computed(() => this.store.earliestSelectableMonth());
+  readonly canGoPrevious = computed(() => this.selectedMonth() > this.earliestSelectableMonth());
   readonly monthLabel = computed(() => formatMonthLabel(this.selectedMonth()));
   readonly statuses = computed(() => this.store.monthlyStatuses(this.selectedMonth()));
   readonly overdue = this.store.overdueDebts;
@@ -31,6 +33,15 @@ export class HomePage {
 
   readonly formatKes = formatKes;
   readonly formatDateOnly = formatDateOnly;
+
+  constructor() {
+    effect(() => {
+      const earliest = this.earliestSelectableMonth();
+      if (this.selectedMonth() < earliest) {
+        this.selectedMonth.set(earliest);
+      }
+    });
+  }
 
   selectMetric(index: number, carousel: HTMLElement): void {
     const bounded = Math.max(0, Math.min(this.metrics().length - 1, index));
@@ -49,6 +60,7 @@ export class HomePage {
   }
 
   shiftMonth(delta: number): void {
+    if (delta < 0 && !this.canGoPrevious()) return;
     this.selectedMonth.update((month) => addMonths(month, delta));
   }
 

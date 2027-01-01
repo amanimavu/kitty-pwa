@@ -17,7 +17,7 @@ import type {
   Member,
   MonthlyMemberStatus,
 } from './models';
-import { currentMonthKey, generateId, isMonthKey, nowIso, todayDateKey } from './utils';
+import { currentMonthKey, formatMonthLabel, generateId, isMonthKey, nowIso, todayDateKey } from './utils';
 
 export const MONTHLY_MINIMUM_MINOR = 30_000;
 export const SCHEMA_VERSION = 1;
@@ -61,6 +61,22 @@ export class KittyStoreService {
       return a.name.localeCompare(b.name);
     }),
   );
+
+  readonly earliestAllocationMonth = computed(() => {
+    let earliest: string | null = null;
+    for (const allocation of this.allocations()) {
+      if (isMonthKey(allocation.month) && (!earliest || allocation.month < earliest)) {
+        earliest = allocation.month;
+      }
+    }
+    return earliest;
+  });
+
+  readonly earliestSelectableMonth = computed(() => {
+    const startMonth = this.settings().startMonth;
+    const earliestAllocation = this.earliestAllocationMonth();
+    return earliestAllocation && earliestAllocation < startMonth ? earliestAllocation : startMonth;
+  });
 
   readonly activeMembers = computed(() =>
     this.members()
@@ -264,6 +280,7 @@ export class KittyStoreService {
 
   previewContribution(memberId: string, amountMinor: number, targetMonth?: string): AllocationLine[] {
     if (!memberId || !Number.isInteger(amountMinor) || amountMinor <= 0) return [];
+    if (targetMonth && isMonthKey(targetMonth) && targetMonth < this.earliestSelectableMonth()) return [];
     const settings = this.settings();
     try {
       return allocateContribution({
@@ -327,6 +344,13 @@ export class KittyStoreService {
     }
     const settings = this.settings();
     const targetMonth = input.targetMonth || undefined;
+    if (targetMonth) {
+      if (!isMonthKey(targetMonth)) throw new Error('Select a valid target month.');
+      const earliestMonth = this.earliestSelectableMonth();
+      if (targetMonth < earliestMonth) {
+        throw new Error(`Target month cannot be earlier than ${formatMonthLabel(earliestMonth)}.`);
+      }
+    }
     const allocations = allocateContribution({
       amountMinor: input.amountMinor,
       minimumMinor: settings.monthlyMinimumMinor,

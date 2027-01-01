@@ -8,7 +8,15 @@
   <div class="page-wrap contributions-wrap">
     <section class="panel calendar-panel" aria-label="Contribution calendar">
       <div class="year-selector">
-        <button type="button" class="year-btn" aria-label="Previous year" (click)="shiftYear(-1)">‹</button>
+        <button
+          type="button"
+          class="year-btn"
+          aria-label="Previous year"
+          [disabled]="!canGoPreviousYear()"
+          (click)="shiftYear(-1)"
+        >
+          ‹
+        </button>
         <span class="year-label">{{ selectedYear() }}</span>
         <button type="button" class="year-btn" aria-label="Next year" (click)="shiftYear(1)">›</button>
       </div>
@@ -19,8 +27,11 @@
           type="button"
           class="month-tile"
           [class.selected]="tile.selected"
+          [disabled]="tile.disabled"
           [attr.aria-pressed]="tile.selected"
-          [attr.aria-label]="tile.label + ' ' + selectedYear() + ' — ' + tile.status"
+          [attr.aria-label]="
+            tile.label + ' ' + selectedYear() + ' — ' + (tile.disabled ? 'before start month' : tile.status)
+          "
           (click)="selectMonth(tile.month)"
         >
           <span class="month-name">{{ tile.label }}</span>
@@ -131,6 +142,7 @@
               <input
                 type="month"
                 name="targetMonth"
+                [min]="earliestSelectableMonth()"
                 [ngModel]="targetMonth()"
                 (ngModelChange)="targetMonth.set($event)"
               />

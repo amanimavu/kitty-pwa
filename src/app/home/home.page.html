@@ -48,7 +48,9 @@
           <h2>{{ monthLabel() }}</h2>
         </div>
         <div class="month-nav">
-          <button type="button" aria-label="Previous month" (click)="shiftMonth(-1)">‹</button>
+          <button type="button" aria-label="Previous month" [disabled]="!canGoPrevious()" (click)="shiftMonth(-1)">
+            ‹
+          </button>
           <button type="button" aria-label="Next month" (click)="shiftMonth(1)">›</button>
         </div>
       </div>
