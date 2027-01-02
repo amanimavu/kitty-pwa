@@ -93,6 +93,7 @@ test('sets up PIN and biometric app lock and unlocks with biometrics or PIN', as
   await panel.locator('input[name="setupPinConfirm"]').fill('123456');
   const biometricCheckbox = panel.locator('input[name="setupBiometrics"]');
   await expect(biometricCheckbox).toBeVisible();
+  await expect(biometricCheckbox).not.toBeChecked();
   await biometricCheckbox.check();
   await panel.getByRole('button', { name: 'Enable app lock' }).click();
   await expect(page.getByText('App lock and biometric unlock enabled.')).toBeVisible();
@@ -102,6 +103,15 @@ test('sets up PIN and biometric app lock and unlocks with biometrics or PIN', as
   await expect(page).toHaveURL(/\/tabs\/more$/);
   await expect(page.locator('#app-splash')).toHaveCount(0);
   const lockScreen = page.locator('app-lock-screen .lock-screen');
+  await expect(lockScreen).toHaveCount(0);
+
+  await expect(panel.locator('app-otp-pin-input:has(input[name="biometricPinDisable"]) .otp-box')).toHaveCount(6);
+  await panel.locator('input[name="biometricPinDisable"]').fill('123456');
+  await panel.getByRole('button', { name: 'Disable', exact: true }).click();
+  await expect(page.getByText('Biometric unlock disabled.')).toBeVisible();
+  await expect(panel.locator('.stat-row').filter({ hasText: 'Biometric unlock' })).toContainText('Off');
+
+  await panel.getByRole('button', { name: 'Lock now' }).click();
   await expect(lockScreen).toBeVisible();
   await expect(lockScreen.getByRole('heading', { name: 'App locked' })).toBeVisible();
   await expect(lockScreen.locator('.otp-box')).toHaveCount(6);
@@ -111,11 +121,6 @@ test('sets up PIN and biometric app lock and unlocks with biometrics or PIN', as
   await expect(lockScreen).toContainText('Incorrect PIN');
   await expect(lockScreen).toBeVisible();
 
-  await lockScreen.getByRole('button', { name: 'Use biometrics' }).click();
-  await expect(lockScreen).toHaveCount(0);
-
-  await panel.getByRole('button', { name: 'Lock now' }).click();
-  await expect(lockScreen).toBeVisible();
   await lockScreen.locator('input[name="pin"]').fill('123456');
   await lockScreen.getByRole('button', { name: 'Unlock with PIN' }).click();
   await expect(lockScreen).toHaveCount(0);

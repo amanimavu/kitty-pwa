@@ -5,9 +5,7 @@
   display: grid;
   place-items: center;
   padding: calc(24px + env(safe-area-inset-top)) 20px calc(24px + env(safe-area-inset-bottom));
-  background:
-    radial-gradient(circle at 50% 35%, rgba(240, 179, 90, 0.12), transparent 48%),
-    var(--kitty-bg);
+  background: radial-gradient(circle at 50% 35%, rgba(240, 179, 90, 0.12), transparent 48%), var(--kitty-bg);
   color: var(--kitty-text);
   overflow-y: auto;
 }
@@ -49,7 +47,7 @@
   margin-top: 8px;
 }
 
-.lock-form .form-error {
+.lock-card .form-error {
   margin: 0;
 }
 
@@ -59,4 +57,10 @@
 
 .biometric-button {
   margin-top: 0;
+}
+
+.lock-divider {
+  margin: 0;
+  text-align: center;
+  font-size: 12px;
 }

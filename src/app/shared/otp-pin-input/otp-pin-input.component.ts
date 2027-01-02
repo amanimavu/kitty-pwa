@@ -12,7 +12,6 @@ export class OtpPinInputComponent {
   readonly inputId = input.required<string>();
   readonly inputName = input.required<string>();
   readonly ariaLabel = input.required<string>();
-  readonly autocomplete = input('new-password');
   readonly disabled = input(false);
   readonly valueChange = output<string>();
 

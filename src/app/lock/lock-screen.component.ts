@@ -21,7 +21,13 @@ export class LockScreenComponent {
   private readonly pinInput = viewChild<OtpPinInputComponent>('pinInput');
 
   constructor() {
-    afterNextRender(() => this.pinInput()?.focus());
+    afterNextRender(() => {
+      if (this.auth.biometricsEnabled()) {
+        void this.unlockBiometric(true);
+      } else {
+        this.pinInput()?.focus();
+      }
+    });
   }
 
   onPinInput(pin: string): void {
@@ -60,14 +66,16 @@ export class LockScreenComponent {
     }
   }
 
-  async unlockBiometric(): Promise<void> {
+  async unlockBiometric(autoAttempt = false): Promise<void> {
     if (this.busy()) return;
     this.error.set(null);
     this.busy.set(true);
     try {
       await this.auth.unlockWithBiometrics();
     } catch (error) {
-      this.error.set(errorMessage(error, 'Biometric unlock failed. Use your PIN.'));
+      if (!autoAttempt) {
+        this.error.set(errorMessage(error, 'Biometric unlock failed. Use your PIN.'));
+      }
     } finally {
       this.busy.set(false);
     }

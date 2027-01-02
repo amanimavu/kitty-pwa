@@ -1,6 +1,7 @@
-import { Component, inject } from '@angular/core';
+import { afterNextRender, Component, inject, viewChild } from '@angular/core';
 import { Router } from '@angular/router';
-import { IonIcon, IonLabel, IonTabBar, IonTabButton, IonTabs } from '@ionic/angular';
+import { createAnimation, IonIcon, IonLabel, IonTabBar, IonTabButton, IonTabs, NavController } from '@ionic/angular';
+import type { AnimationBuilder } from '@ionic/angular';
 import { addIcons } from 'ionicons';
 import { cashOutline, homeOutline, peopleOutline, receiptOutline, settingsOutline } from 'ionicons/icons';
 
@@ -10,6 +11,8 @@ export type SwipeTab = (typeof SWIPE_TABS)[number];
 const SWIPE_MIN_DISTANCE = 60;
 const SWIPE_MAX_DURATION_MS = 800;
 const SWIPE_HORIZONTAL_RATIO = 1.5;
+const SWIPE_TRANSITION_DURATION_MS = 280;
+const SWIPE_TRANSITION_EASING = 'cubic-bezier(0.22, 1, 0.36, 1)';
 const IGNORED_SWIPE_SELECTOR =
   'ion-modal, ion-popover, ion-alert, ion-action-sheet, ion-toast, ion-tab-bar, input, select, textarea, ion-input, ion-select, ion-textarea, [data-no-tab-swipe]';
 
@@ -54,6 +57,43 @@ export function shouldIgnoreSwipeTarget(target: EventTarget | null): boolean {
   return false;
 }
 
+export function getSwipeSlideTransform(deltaX: number): { enteringFrom: string; leavingTo: string } {
+  const offset = deltaX < 0 ? 100 : -100;
+  return {
+    enteringFrom: `translateX(${offset}%)`,
+    leavingTo: `translateX(${-offset}%)`,
+  };
+}
+
+export function createSwipeTabAnimation(deltaX: number): AnimationBuilder {
+  const { enteringFrom, leavingTo } = getSwipeSlideTransform(deltaX);
+  return (_baseEl, opts?: { enteringEl?: HTMLElement; leavingEl?: HTMLElement }) => {
+    const enteringEl = opts?.enteringEl;
+    const leavingEl = opts?.leavingEl;
+    const animation = createAnimation('kitty-swipe-tab')
+      .duration(SWIPE_TRANSITION_DURATION_MS)
+      .easing(SWIPE_TRANSITION_EASING);
+
+    if (enteringEl) {
+      animation.addAnimation(
+        createAnimation()
+          .addElement(enteringEl)
+          .beforeRemoveClass('ion-page-invisible')
+          .fromTo('transform', enteringFrom, 'translateX(0)'),
+      );
+    }
+    if (leavingEl) {
+      animation.addAnimation(createAnimation().addElement(leavingEl).fromTo('transform', 'translateX(0)', leavingTo));
+    }
+
+    return animation;
+  };
+}
+
+function prefersReducedMotion(): boolean {
+  return typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+}
+
 @Component({
   selector: 'app-tabs',
   templateUrl: 'tabs.page.html',
@@ -62,6 +102,8 @@ export function shouldIgnoreSwipeTarget(target: EventTarget | null): boolean {
 })
 export class TabsPage {
   private readonly router = inject(Router);
+  private readonly navCtrl = inject(NavController);
+  private readonly tabs = viewChild(IonTabs);
   private touchStartX: number | null = null;
   private touchStartY = 0;
   private touchStartTime = 0;
@@ -74,6 +116,7 @@ export class TabsPage {
       receiptOutline,
       settingsOutline,
     });
+    afterNextRender(() => this.enableSwipeTransition());
   }
 
   onTouchStart(event: TouchEvent): void {
@@ -99,13 +142,34 @@ export class TabsPage {
     this.resetGesture();
     if (!touch) return;
 
-    const targetTab = resolveSwipeTab(this.router.url, touch.clientX - startX, touch.clientY - startY, elapsedMs);
+    const deltaX = touch.clientX - startX;
+    const deltaY = touch.clientY - startY;
+    const targetTab = resolveSwipeTab(this.router.url, deltaX, deltaY, elapsedMs);
     if (!targetTab) return;
-    void this.router.navigate(['/tabs', targetTab], { replaceUrl: true });
+    void this.navCtrl.navigateForward(['/tabs', targetTab], {
+      replaceUrl: true,
+      animation: prefersReducedMotion() ? undefined : createSwipeTabAnimation(deltaX),
+      animated: !prefersReducedMotion(),
+    });
   }
 
   onTouchCancel(): void {
     this.resetGesture();
+  }
+
+  private enableSwipeTransition(): void {
+    const nativeEl = this.tabs()?.outlet?.nativeEl;
+    if (!nativeEl) return;
+
+    const originalCommit = nativeEl.commit.bind(nativeEl);
+    nativeEl.commit = (enteringEl, leavingEl, opts) => {
+      // Ionic disables tab-switch transitions with duration 0 before consulting
+      // the animation builder, so restore the default duration for swipe slides.
+      if (opts?.animationBuilder && opts.duration === 0) {
+        return originalCommit(enteringEl, leavingEl, { ...opts, duration: undefined });
+      }
+      return originalCommit(enteringEl, leavingEl, opts);
+    };
   }
 
   private resetGesture(): void {

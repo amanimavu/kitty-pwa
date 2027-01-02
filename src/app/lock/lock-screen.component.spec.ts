@@ -58,9 +58,22 @@ describe('LockScreenComponent', () => {
     biometricsEnabled.set(true);
     fixture.detectChanges();
     const element: HTMLElement = fixture.nativeElement;
-    expect(element.textContent).toContain('Use biometrics');
+    expect(element.textContent).toContain('Unlock with biometrics');
+    expect(element.textContent).toContain('or enter your PIN');
 
     await component.unlockBiometric();
     expect(unlockWithBiometrics).toHaveBeenCalled();
+  });
+
+  it('uses biometrics automatically as the default when enabled', async () => {
+    unlockWithBiometrics.mockResolvedValue(undefined);
+    biometricsEnabled.set(true);
+    fixture.destroy();
+    fixture = TestBed.createComponent(LockScreenComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    expect(unlockWithBiometrics).toHaveBeenCalledTimes(1);
   });
 });

@@ -30,10 +30,14 @@ describe('OtpPinInputComponent', () => {
     expect(element.querySelectorAll('.otp-dot')).toHaveLength(6);
     expect(input.id).toBe('newPin');
     expect(input.name).toBe('newPin');
-    expect(input.type).toBe('password');
+    expect(input.type).toBe('text');
     expect(input.inputMode).toBe('numeric');
     expect(input.maxLength).toBe(6);
     expect(input.getAttribute('aria-label')).toBe('New 6-digit PIN');
+    expect(input.autocomplete).toBe('off');
+    expect(input.getAttribute('data-lpignore')).toBe('true');
+    expect(input.getAttribute('data-1p-ignore')).toBe('true');
+    expect(input.getAttribute('data-bwignore')).toBe('true');
   });
 
   it('sanitizes typed or pasted input to six digits', () => {

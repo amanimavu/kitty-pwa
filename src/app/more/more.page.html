@@ -97,7 +97,6 @@
               inputId="biometricPinDisable"
               inputName="biometricPinDisable"
               ariaLabel="Current PIN to disable biometric unlock"
-              autocomplete="current-password"
               [value]="biometricPinInput()"
               (valueChange)="onPinChange(biometricPinInput, $event)"
             />
@@ -113,7 +112,6 @@
               inputId="biometricPinEnable"
               inputName="biometricPinEnable"
               ariaLabel="Current PIN to enable biometric unlock"
-              autocomplete="current-password"
               [value]="biometricPinInput()"
               (valueChange)="onPinChange(biometricPinInput, $event)"
             />
@@ -134,7 +132,6 @@
               inputId="currentPin"
               inputName="currentPin"
               ariaLabel="Current PIN"
-              autocomplete="current-password"
               [value]="currentPinInput()"
               (valueChange)="onPinChange(currentPinInput, $event)"
             />
@@ -172,7 +169,6 @@
               inputId="disablePin"
               inputName="disablePin"
               ariaLabel="Current PIN to turn off app lock"
-              autocomplete="current-password"
               [value]="disablePinInput()"
               (valueChange)="onPinChange(disablePinInput, $event)"
             />

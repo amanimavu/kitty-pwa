@@ -5,6 +5,22 @@
     <h1 id="lock-title">App locked</h1>
     <p class="muted">Unlock to see your family kitty.</p>
 
+    @if (error()) {
+      <p class="form-error" role="alert">{{ error() }}</p>
+    }
+
+    @if (auth.biometricsEnabled()) {
+      <button
+        class="btn btn-primary full-width biometric-button"
+        type="button"
+        [disabled]="busy()"
+        (click)="unlockBiometric()"
+      >
+        {{ busy() ? 'Checking…' : 'Unlock with biometrics' }}
+      </button>
+      <p class="muted lock-divider">or enter your PIN</p>
+    }
+
     <form class="lock-form" (ngSubmit)="submitPin()">
       <div class="field">
         <label for="lockPin">PIN</label>
@@ -13,31 +29,21 @@
           inputId="lockPin"
           inputName="pin"
           ariaLabel="PIN"
-          autocomplete="current-password"
           [value]="pin()"
           [disabled]="busy()"
           (valueChange)="onPinInput($event)"
         />
       </div>
 
-      @if (error()) {
-        <p class="form-error" role="alert">{{ error() }}</p>
-      }
-
-      <button class="btn btn-primary full-width" type="submit" [disabled]="busy() || pin().length < 4">
+      <button
+        class="btn full-width"
+        [class.btn-primary]="!auth.biometricsEnabled()"
+        [class.btn-secondary]="auth.biometricsEnabled()"
+        type="submit"
+        [disabled]="busy() || pin().length < 4"
+      >
         {{ busy() ? 'Checking…' : 'Unlock with PIN' }}
       </button>
     </form>
-
-    @if (auth.biometricsEnabled()) {
-      <button
-        class="btn btn-secondary full-width biometric-button"
-        type="button"
-        [disabled]="busy()"
-        (click)="unlockBiometric()"
-      >
-        Use biometrics
-      </button>
-    }
   </div>
 </div>
